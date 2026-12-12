@@ -96,6 +96,7 @@ general install reference, not a status report:
 | SAM 2.1 (segment-anything-2) | subject-segmentation | `pip install git+https://github.com/facebookresearch/sam2.git` + checkpoint |
 | RobustVideoMatting | video-matting | `pip install -r requirements_inference.txt` from https://github.com/PeterL1n/RobustVideoMatting, `inference.py` CLI |
 | openai-whisper / faster-whisper | speech-captions | `pip install -U openai-whisper` or `pip install faster-whisper` |
+| DeepFilterNet3 | audio-design, video-editor | `bash scripts/setup_denoise.sh` — isolated in `.venv-dfn/` (see `TOOLING.md` for why); primary voice isolation/noise-cancellation stage, see `styles/audio-processing.md` |
 | ComfyUI | background-generation | run as a local server (`python main.py --cpu` if no GPU), driven via its `/prompt` HTTP + websocket API |
 | Remotion (`@remotion/*`) | motion-design, render-export, speech-captions' caption display | Node project under `projects/<project-id>/remotion/` — copy `assets/templates/remotion/base/` rather than scaffolding from scratch, see `remotion-*` skills this repo references |
 

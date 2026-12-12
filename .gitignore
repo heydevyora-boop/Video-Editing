@@ -33,4 +33,5 @@ assets/music/*
 __pycache__/
 *.pyc
 .venv/
+.venv-dfn/
 .DS_Store

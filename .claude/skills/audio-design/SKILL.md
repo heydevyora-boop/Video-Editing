@@ -9,12 +9,25 @@ audio — it does not touch video layers.
 ## 1. Original voice
 
 If the source footage has spoken audio that stays in the edit (per
-`video-analysis`'s report), that's the primary track. Normalize its loudness to
-around -16 LUFS for online video (check `video-analysis`'s measured
-`integrated_lufs`; if it's already close, don't over-process). Use the vendored
-`remotion-markup` skill's `audio.md` (`<Audio>` from `@remotion/media`, `trimBefore`/
-`durationInFrames` for trimming) to place it in the composition, muted on any
-video layer per `motion-design`'s note so it isn't doubled.
+`video-analysis`'s report), that's the primary track.
+
+**Before normalizing loudness, run voice isolation / noise cancellation** —
+see `styles/audio-processing.md` for the full chain. In short: extract the
+voice track, gain-match it, then run it through DeepFilterNet3
+(`.venv-dfn/bin/python scripts/denoise.py <in> <out>` — set up once with
+`bash scripts/setup_denoise.sh` if `.venv-dfn/` doesn't exist yet) *before*
+loudness normalization, not after. This measurably beats an ffmpeg-only
+RNNoise chain (~50dB vs ~33dB speech/noise separation on real footage — see
+`TOOLING.md`) and should be the default for every job with real-world
+background noise (room hiss, hum, traffic), not just ones where noise is
+visibly bad. Skip it only for already-clean studio audio, and say so.
+
+Then normalize loudness to around -16 LUFS for online video (check
+`video-analysis`'s measured `integrated_lufs`; if it's already close, don't
+over-process). Use the vendored `remotion-markup` skill's `audio.md`
+(`<Audio>` from `@remotion/media`, `trimBefore`/`durationInFrames` for
+trimming) to place the denoised, normalized track in the composition, muted
+on any video layer per `motion-design`'s note so it isn't doubled.
 
 ## 2. Music
 

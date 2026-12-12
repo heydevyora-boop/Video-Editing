@@ -35,7 +35,7 @@ this document.** Check `.claude/skills/<name>/SKILL.md` is actually there.
 | `speech-captions` | faster-whisper / openai-whisper | audio | `projects/<id>/captions/captions.json` | when captions are wanted or timing needs word-level transcript |
 | `background-generation` | ComfyUI | style brief + reference frame | `projects/<id>/backgrounds/` | when the brief asks for a new/generated background |
 | `motion-design` | Remotion | matte + background + captions | `projects/<id>/remotion/` | compositing, typography, transitions — runs on nearly every job |
-| `audio-design` | FFmpeg filters + `assets/sound-library/` | voice + music/SFX choices | `projects/<id>/audio/mix.wav` | runs on nearly every job |
+| `audio-design` | DeepFilterNet3 (voice isolation) + FFmpeg filters (mastering) + `assets/sound-library/` | voice + music/SFX choices | `projects/<id>/audio/mix.wav` | runs on nearly every job |
 | `render-export` | Remotion render + FFmpeg | composition + mix | `renders/<id>.mp4` | final assembly, always before QC |
 | `quality-control` | `scripts/*.py` + 4 review agents | render + all upstream outputs | `qc-reports/<id>.json` | gates every render, never optional |
 | `video-editor` | FFmpeg (`scripts/assemble.py`) | raw footage, no generated bg | `edited/<project-id>/` | standalone fast path for real-estate reel edits that don't need the full segmentation/matting/background pipeline (Barsol Media / Walia styles) |

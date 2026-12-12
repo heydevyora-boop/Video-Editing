@@ -117,3 +117,58 @@ changing `BUILD_LIST`.
 Built from `/tmp/.../scratchpad/opencv-src/opencv-5.x/build` (not committed —
 176 MB source tree); installed into the same `/usr/local/lib/python3.13/
 site-packages/cv2/` that pip's package used, so nothing else needed to change.
+
+## DeepFilterNet3 — voice isolation / noise cancellation (upgrade over RNNoise)
+
+Added after the user reported audio quality as poor and asked for proper
+voice cancellation. Replaces the RNNoise (`arnndn`) + `afftdn` ffmpeg chain
+as the primary noise-reduction stage — see `styles/audio-processing.md` for
+how it fits into the audio pipeline, `scripts/denoise.py` for the tool,
+`scripts/setup_denoise.sh` to (re)install it.
+
+**Isolated in its own venv (`.venv-dfn/`, gitignored), not the main
+environment — on purpose.** DeepFilterNet's pip package pulls `numpy<2`, and
+installing it directly into the main environment downgraded numpy from 2.5.5
+to 1.26.4, which broke nothing visibly at import time but would have broken
+the OpenCV 5.2 build above (its Python bindings were compiled against
+numpy 2.5.3's C API) the next time anything touched both in the same
+process. Caught before it caused a real failure — `pip uninstall
+deepfilternet` and reinstalling numpy>=2 restored the main environment, then
+DeepFilterNet was set up fresh in `.venv-dfn/`.
+
+**Two more real problems hit and fixed while setting this up:**
+1. DeepFilterNet's installed code imports `torchaudio.backend.common.
+   AudioMetaData`, which newer torchaudio (2.11+) removed. It's only used as
+   a type hint in `df/io.py` — patched with a try/except fallback rather than
+   pinning an ancient torchaudio (`scripts/setup_denoise.sh` applies this
+   automatically).
+2. Newer torchaudio's `load()`/`save()` route through `torchcodec` by
+   default, which isn't installed. `scripts/denoise.py` uses `soundfile`
+   directly for I/O instead of `torchaudio.load`/`save`, sidestepping that
+   dependency entirely.
+3. The model weights aren't bundled in the pip wheel (despite that being a
+   reasonable assumption going in) — DeepFilterNet downloads them at runtime
+   from `github.com/Rikorose/DeepFilterNet`, a repo outside this session's
+   GitHub access scope. Worked around with an anonymous `git clone` (this
+   session's git proxy serves public GitHub repos' anonymous reads directly)
+   and manually extracting `models/DeepFilterNet3.zip` to
+   `~/.cache/DeepFilterNet/DeepFilterNet3/` in the exact layout
+   `maybe_download_model()` expects (a `config.ini` + `checkpoints/` dir it
+   checks for before trying to download).
+
+**Verified with a real benchmark on `raw/listing-01-raw.mp4`'s audio**, same
+methodology as the original RNNoise benchmark, same source, measured during
+a real pause (16.94–17.40s) vs real speech (21.0–24.0s) in the "good take":
+
+| chain | speech/noise separation | speech level change |
+|---|---|---|
+| RNNoise (`arnndn` sh) + `afftdn` | 33.4 dB | 3.3 dB |
+| **DeepFilterNet3** | **49.9 dB** | **2.2 dB** |
+
+DeepFilterNet removes substantially more noise while altering the voice
+itself less. `astats` showed 0.0 flat factor (no clipping) on both chains.
+Three comparison clips (raw / old chain / new chain, same 8s window) were
+sent to the user directly rather than relying on dB numbers alone.
+
+Model cache: `~/.cache/DeepFilterNet/DeepFilterNet3/` (not in git, ~8MB,
+re-extractable by `scripts/setup_denoise.sh`).

@@ -104,8 +104,8 @@ before writing any text or code:
 3. Mark where color grading differs by style/section (e.g. Walia's AI-scene
    vs real-footage desaturation split).
 4. Mark where music/SFX beats should land relative to cuts (exact sync
-   points, even before the audio mix is built in Step 4 of the pipeline's
-   audio work — see `audio.md` under `styles/` references if present).
+   points, even before the audio mix is built in Step 5 — see
+   `styles/audio-processing.md` for the voice isolation + mastering chain).
 5. Write this to `edited/<project-id>/edit-plan.json` using the schema
    `scripts/assemble.py` expects (clips + text_layers + audio — see that
    script's docstring for the exact shape). Leave `text_layers` empty for
@@ -179,16 +179,24 @@ Once the edit plan (with filled `text_layers`) and any AI-generated plates
 (dropped into `raw/` or `assets/`, referenced by path in the edit plan) are
 ready:
 
-1. Run `python scripts/assemble.py --plan edited/<project-id>/edit-plan.json
+1. **Run voice isolation before building the audio filter chain** — see
+   `styles/audio-processing.md`. Extract gain-matched raw audio, run it
+   through `.venv-dfn/bin/python scripts/denoise.py` (set up once with
+   `bash scripts/setup_denoise.sh` if `.venv-dfn/` doesn't exist yet), then
+   point `edit-plan.json`'s `audio.source` at the *denoised* file and put the
+   mastering tail (EQ/deesser/compressor/loudnorm/limiter) in
+   `audio.source.filters`. Don't skip this or fall back to the older
+   RNNoise-only chain without telling the user — it's measurably worse.
+2. Run `python scripts/assemble.py --plan edited/<project-id>/edit-plan.json
    --out edited/<project-id>/final.mp4` **without** `--run` first — it only
    prints the full FFmpeg command. Read it over: check every text layer's
    timing/position, every clip's trim range, and the audio mix.
-2. Only once that command looks right, re-run with `--run` to actually
+3. Only once that command looks right, re-run with `--run` to actually
    render.
-3. `ffprobe` the result (duration, resolution, both streams present) and
+4. `ffprobe` the result (duration, resolution, both streams present) and
    read a few sampled frames at the timestamps where text appears, to
    visually confirm no text sits over a face and the style's look is intact.
-4. If anything's off, fix the edit plan (not the rendered file) and re-run —
+5. If anything's off, fix the edit plan (not the rendered file) and re-run —
    `edited/<project-id>/edit-plan.json` is the source of truth, the MP4 is
    disposable output.
 
