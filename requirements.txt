@@ -1,0 +1,6 @@
+# Python dependencies for the QC scripts in scripts/.
+# External pipeline tools (SAM 2.1, RobustVideoMatting, openai-whisper, Remotion,
+# ComfyUI) have their own install steps — see each skill's SKILL.md and CLAUDE.md.
+
+numpy>=1.26
+opencv-python-headless>=4.9
