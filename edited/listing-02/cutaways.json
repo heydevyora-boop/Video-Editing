@@ -1,0 +1,44 @@
+{
+  "_comment": [
+    "Picture-only cutaways: the dialogue runs unbroken underneath, only the",
+    "image is replaced. Ranges are frame-aligned at 30 fps (start = n/30) and",
+    "each range is exactly as long as its clip, so no frame is held.",
+    "",
+    "The capital and cornice cutaways are deliberately adjacent (frame 393 ->",
+    "394) so they read as one 2.5s product montage with an internal hard cut,",
+    "landing across 'columns, capitals, brackets, cornices'.",
+    "",
+    "A fourth cutaway (a factory interior under 'in-house at our 60,000+ sq ft",
+    "facility') was generated and rejected: the plate came out as a generic",
+    "heavy-industrial assembly line, which is neither a GRC moulding workshop",
+    "nor Devyora's actual premises. Illustrating a specific factual claim about",
+    "a real business with a fabricated building is not a stylistic call, so that",
+    "line stays on the speaker."
+  ],
+  "cutaways": [
+    {
+      "start": 4.0667,
+      "end": 5.35,
+      "clip": "broll/facade.mp4",
+      "frames": 39,
+      "over_line": "villas, hotels, resorts or banquet halls?",
+      "note": "neoclassical portico - the building type he is naming"
+    },
+    {
+      "start": 11.9333,
+      "end": 13.12,
+      "clip": "broll/capital.mp4",
+      "frames": 36,
+      "over_line": "columns, capitals,",
+      "note": "carved acanthus capital detail"
+    },
+    {
+      "start": 13.1333,
+      "end": 14.42,
+      "clip": "broll/cornice.mp4",
+      "frames": 39,
+      "over_line": "brackets, cornices - everything.",
+      "note": "cornice moulding profile at a corner return"
+    }
+  ]
+}

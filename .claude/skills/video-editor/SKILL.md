@@ -193,12 +193,47 @@ ready:
    timing/position, every clip's trim range, and the audio mix.
 3. Only once that command looks right, re-run with `--run` to actually
    render.
-4. `ffprobe` the result (duration, resolution, both streams present) and
-   read a few sampled frames at the timestamps where text appears, to
-   visually confirm no text sits over a face and the style's look is intact.
-5. If anything's off, fix the edit plan (not the rendered file) and re-run —
+4. **Cutaways, if the plan has any** — build each plate into a graded, moving
+   clip with `scripts/make_broll.py` (it matches the plate's channel means to
+   the footage and adds a slow push; a plate dropped in ungraded is the single
+   most obvious "this was generated" tell), then splice with
+   `scripts/splice_broll.py`. Splice and matte-blanking are one command on
+   purpose: during a cutaway there is no speaker on screen, so the matte must
+   be blanked or the compositor stamps a cut-out of the talking head over the
+   b-roll.
+5. **Captions behind the subject** — composite with
+   `scripts/composite_text_behind.py`, never a hand-rolled `overlay`. It
+   regenerates PTS from the frame index on every layer, which is what stops
+   `overlay` pairing layers by timestamp and silently reusing a stale matte
+   frame (see Step 5's QC note below).
+6. `ffprobe` the result (duration, resolution, both streams present, **audio
+   at 48 kHz and exactly as long as the picture**) and read a few sampled
+   frames at the timestamps where text appears.
+7. **Prove face safety, don't eyeball it** — run `scripts/text_facesafe.py`
+   against two *lossless* renders of the shipped inputs, one with captions and
+   one with `--no-captions`. Eyeballing frames does not catch a single bad
+   frame in six hundred, and comparing two H.264 encodes measures the encoder
+   rather than the captions. Quote its numbers to the user.
+8. If anything's off, fix the edit plan (not the rendered file) and re-run —
    `edited/<project-id>/edit-plan.json` is the source of truth, the MP4 is
    disposable output.
+
+### Hard-won QC notes
+
+These are mistakes already made on real jobs. They cost a re-render each.
+
+- **Verify sequentially, never by seeking.** `VideoCapture.set(POS_FRAMES)`
+  into H.264 lands on the wrong frame and will invent failures — it produced
+  three false readings in one afternoon. Read frames in order.
+- **Measure the output's own timeline.** Pause/speech timestamps from the raw
+  footage are meaningless after an edit re-times everything; find real pauses
+  with `silencedetect` on the render.
+- **`loudnorm` leaves its output at 192 kHz.** Always resample to 48 kHz
+  before encoding, or the deliverable carries a 96 kHz AAC track.
+- **The audio window must span exactly the picture length.** A window even two
+  frames short makes `-shortest` truncate the *picture*.
+- **`tblend` emits one frame fewer than it consumes**, so it cannot be used to
+  widen a matte in time without desyncing every layer.
 
 `scripts/assemble.py` is a starting template, not a fixed black box — extend
 its filter graph (color-grade LUTs, the torn-paper/split-face/kaleidoscope
