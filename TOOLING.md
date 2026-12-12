@@ -75,3 +75,45 @@ blocks the download.
 3. **The scratchpad is not durable.** A reboot or cleanup can clear it, taking
    the model weights and the ComfyUI install with it. Everything there is
    re-downloadable; nothing unique lives in it.
+
+## OpenCV 5.2.0-dev — built from source
+
+Replaced the pip-installed `opencv-python` (5.1.0) with a source build of
+OpenCV 5.2.0-dev, from a user-supplied trimmed source tree
+(`opencv-5.x-min.zip`), because the user asked for it to be installed directly
+rather than left on the pip wheel.
+
+**Build config** (headless, no network downloads — everything vendored):
+```
+cmake -S opencv-5.x -B build -GNinja \
+  -DBUILD_LIST=core,imgproc,imgcodecs,video,videoio,objdetect,dnn,calib,features,flann,geometry,photo,python3 \
+  -DBUILD_opencv_python3=ON -DWITH_IPP=OFF -DWITH_ADE=OFF -DWITH_FFMPEG=ON \
+  -DWITH_GTK=OFF -DWITH_QT=OFF -DOPENCV_ENABLE_NONFREE=OFF \
+  -DCMAKE_INSTALL_PREFIX=/usr/local
+```
+Required `apt-get install libavcodec-dev libavformat-dev libavutil-dev
+libswscale-dev libavdevice-dev libavfilter-dev` first, so OpenCV's `videoio`
+module can link the FFmpeg backend already present on this system.
+
+**Verified, not just installed:**
+- `cv2.__version__` → `5.2.0-dev`, `cv2.VideoCapture` opens and decodes real
+  HEVC footage (`raw/listing-01-raw.mp4`) frame-by-frame — all 1379 frames read.
+- `cv2.FaceDetectorYN` (used by the face-safety QC check) re-run against that
+  same footage: **92/92 sampled frames detected a face**, same as the
+  pip-opencv baseline, with matching face-box coordinates.
+- `cv2.CascadeClassifier` is confirmed genuinely absent from OpenCV 5.x
+  upstream (not a packaging gap) — this was already worked around by using
+  `FaceDetectorYN` instead.
+
+**Two real mistakes made and caught while doing this** (kept here so they
+aren't repeated): the first build configuration silently excluded `videoio`
+(so `cv2.VideoCapture` didn't exist at all); and after fixing that, an
+*incremental* CMake reconfigure kept a stale cached "disabled" flag for the
+same module, so the module list looked right in the log but the module still
+didn't build. A full `rm -rf build` + fresh configure was needed before it
+actually took effect — incremental reconfigures aren't trustworthy after
+changing `BUILD_LIST`.
+
+Built from `/tmp/.../scratchpad/opencv-src/opencv-5.x/build` (not committed —
+176 MB source tree); installed into the same `/usr/local/lib/python3.13/
+site-packages/cv2/` that pip's package used, so nothing else needed to change.
