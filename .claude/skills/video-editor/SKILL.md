@@ -17,6 +17,23 @@ actually looks like," not just a vibe. If the user gives you a new reference
 clip for either style, re-analyze it (step 1 below) and update the relevant
 `styles/*.md` file rather than working from memory of the old one.
 
+**Reference clips are a style guide, never content to copy.** Everything in
+`styles/barsol-media.md` and `styles/walia.md` describes *technique* — cut
+pacing, the typography system, how kinetic captions move, lighting/color
+grade approach, transition types, shot composition. None of it is the
+reference clip's actual footage, property, wording, or people, and none of
+that ever belongs in a user's edit. Every job you produce uses:
+- the **user's own raw footage** (their property, their framing, their shots),
+- the **user's own words** (their transcript/script, not the reference
+  clip's dialogue — a hero word like "HOME" is an example of the *pattern*,
+  not literal text to reuse unless the user's own line actually says it), and
+- the **user's own b-roll/photos**, generated backgrounds, and music choices.
+
+If you're ever unsure whether something is "the style" vs. "the reference
+clip's specific content," default to leaving it out and ask — applying the
+technique to the user's material is the job; reproducing the reference
+video is not.
+
 ## Working directories
 
 ```
