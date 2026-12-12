@@ -1,0 +1,254 @@
+{
+  "project_id": "listing-01",
+  "generated": "2026-12-12",
+  "source_files": [
+    {
+      "path": "raw/listing-01-raw.mp4",
+      "original_name": "WhatsApp Video 2026-12-12 at 4.49.58 PM.mp4",
+      "bytes": 67165576,
+      "container": "mov,mp4,m4a",
+      "video": {
+        "codec": "hevc",
+        "profile": "Main",
+        "stored_resolution": "1920x1080",
+        "display_matrix_rotation": -90,
+        "display_resolution": "1080x1920",
+        "aspect": "9:16",
+        "fps": 29.997,
+        "frames": 1379,
+        "duration_s": 45.97,
+        "pix_fmt": "yuvj420p",
+        "color_range": "pc",
+        "color_primaries": "bt709",
+        "bitrate_mbps": 11.08
+      },
+      "audio": {
+        "codec": "aac",
+        "profile": "LC",
+        "channels": 2,
+        "sample_rate": 48000,
+        "bitrate_kbps": 126,
+        "duration_s": 45.71
+      }
+    }
+  ],
+  "scene_cuts": {
+    "threshold_0.3": 0,
+    "threshold_0.15": 0,
+    "conclusion": "single continuous take, no existing cuts"
+  },
+  "camera": {
+    "stability": "locked off / tripod",
+    "background_drift_px_over_46s": {
+      "dx": -4.9,
+      "dy": 10.1,
+      "of": "540x960 proxy"
+    },
+    "drift_percent_of_frame": 2.0,
+    "per_sample_shift_px": 0.22,
+    "stabilization_needed": false
+  },
+  "look": {
+    "mean_bgr": [
+      82,
+      109,
+      117
+    ],
+    "warm_tilt_R_minus_B": 35,
+    "luma_mean": 103,
+    "luma_p1": 28,
+    "luma_p99": 231,
+    "clipping": "none",
+    "saturation_mean_255": 86,
+    "description": "warm golden-hour / tungsten garden light, key from camera-left-ish plus a practical lamp glow upper-right; mid-dark overall with headroom to lift; natural saturation"
+  },
+  "shots": [
+    {
+      "shot_id": "A1",
+      "source": "raw/listing-01-raw.mp4",
+      "in": 0.0,
+      "out": 45.97,
+      "type": "talking-head",
+      "setting": "outdoor garden / courtyard, tropical foliage, artificial turf, dark metal-and-wood bench, white ornamental sculpture on a round side table foreground-left, hanging pendant lamp upper-centre, warm wall lamp glow upper-right",
+      "subject": "single male, beard, glasses, cream button-down shirt, dark grey trousers, lavalier mic clipped to shirt, seated, speaking and gesturing to camera",
+      "framing": "medium shot, subject centred slightly left, head-and-knees in frame",
+      "face_box_percent": {
+        "x0_min": 34.5,
+        "x1_max": 59.5,
+        "y0_min": 29.4,
+        "y1_max": 46.5,
+        "detector": "OpenCV 5 FaceDetectorYN (YuNet)",
+        "samples": 92,
+        "detection_rate": 1.0,
+        "note": "envelope across the WHOLE take — face never enters the top 29.4% of frame"
+      },
+      "text_safe_zones_percent": {
+        "top": {
+          "y0": 0.0,
+          "y1": 24.4,
+          "verdict": "SAFE for the whole take (face top 29.4% minus 5% margin)",
+          "background": "foliage + pendant lamp; needs outline/shadow for contrast"
+        },
+        "bottom": {
+          "y0": 78.0,
+          "y1": 92.0,
+          "verdict": "SAFE from face; keep right of x=45% to clear the white sculpture"
+        },
+        "chest": {
+          "y0": 51.5,
+          "y1": 70.0,
+          "verdict": "clear of the face but the subject gestures through it constantly — avoid"
+        }
+      },
+      "busyness_edge_density_percent": {
+        "0-10": 7.6,
+        "10-20": 6.5,
+        "20-30": 4.7,
+        "30-40": 5.6,
+        "40-50": 5.0,
+        "50-60": 6.8,
+        "60-70": 5.9,
+        "70-80": 5.2,
+        "80-90": 6.5,
+        "90-100": 16.4
+      }
+    }
+  ],
+  "audio_analysis": {
+    "integrated_lufs": -46.3,
+    "true_peak_dbfs": -23.9,
+    "lra_lu": 11.4,
+    "mean_volume_db": -49.1,
+    "max_volume_db": -23.9,
+    "target_lufs": -16,
+    "gain_needed_db": 30.3,
+    "speech_present": true,
+    "evidence": "spectral tilt is speech-shaped (50-150Hz +11.5dB falling to -23.6dB at 4-8kHz) and loud/quiet sections differ by 7-17dB across all bands, i.e. real modulation rather than static noise floor",
+    "verdict": "usable dialogue recorded roughly 30 dB too low — recoverable with heavy gain + limiting + noise reduction, but the noise floor rises with it",
+    "repair_chain": "highpass=f=80, afftdn (noise reduction), loudnorm I=-16:TP=-1.5:LRA=11, alimiter"
+  },
+  "transcript": {
+    "status": "done",
+    "engine": "faster-whisper large-v3 (int8, CPU), word_timestamps, VAD-gated",
+    "audio_fed": "gain-corrected: highpass 80Hz -> afftdn -> loudnorm I=-16 -> limiter (raw -46.3 LUFS was unusable for ASR)",
+    "detected_language": "en @ 0.45 confidence — actually Hinglish, which is why confidence is low",
+    "raw_file": "edited/listing-01/transcript-raw.json",
+    "content_type": "B2B manufacturing / brand pitch — NOT a property listing",
+    "brand": "Devyora",
+    "product": "GRC and FRP architectural ornamentation — pillars, columns, capitals, brackets, cornices",
+    "audience": "builders/architects in Ujjain making neoclassical mansions, villas, hotels, resorts, banquet halls",
+    "low_confidence_words": [
+      {
+        "heard": "devoured",
+        "t": [
+          27.82,
+          28.46
+        ],
+        "conf": 0.33,
+        "corrected_to": "Devyora",
+        "basis": "brand name"
+      },
+      {
+        "heard": "corners",
+        "t": [
+          34.26,
+          34.58
+        ],
+        "conf": 0.07,
+        "corrected_to": "cornices",
+        "basis": "GRC product vocabulary"
+      },
+      {
+        "heard": "in support",
+        "t": [
+          34.84,
+          35.26
+        ],
+        "conf": 0.07,
+        "corrected_to": "in-house",
+        "basis": "context"
+      }
+    ]
+  },
+  "gaps_for_style": {
+    "b_roll_clips": 0,
+    "property_interior_exterior_footage": 0,
+    "drone_aerial": 0,
+    "stills": 0,
+    "music_bed": 0,
+    "logo_lockup": 0,
+    "note": "both house styles intercut the talking head with property/b-roll; with this single take the edit must manufacture its cuts from digital punch-ins"
+  },
+  "takes": {
+    "false_starts": {
+      "range": [
+        0.0,
+        20.5
+      ],
+      "duration_s": 20.5,
+      "detail": [
+        "4.32-7.88  \"Hi Ujjain. Hi Ujjain.\" (greeting rehearsed twice)",
+        "8.02-10.10 \"Are you a neoclassical theme?\" (fluffed)",
+        "10.52-11.82 \"Are you a neoclassical mansion?\" (fluffed again)",
+        "11.82-20.50 silence / reset — matches the -55..-58 dB dip measured at 14-18s"
+      ],
+      "action": "DISCARD"
+    },
+    "good_take": {
+      "range": [
+        20.5,
+        40.82
+      ],
+      "duration_s": 20.3,
+      "detail": "clean continuous delivery of the full script",
+      "action": "KEEP — this is the edit"
+    },
+    "tail": {
+      "range": [
+        40.82,
+        45.97
+      ],
+      "duration_s": 5.15,
+      "detail": "trailing words, low confidence (\"serving and improving\")",
+      "action": "likely trim"
+    },
+    "conclusion": "the usable performance is 20.5s-40.8s; the first 20.5s of the 46s file is rehearsal"
+  },
+  "script_as_delivered": [
+    {
+      "t": [
+        20.5,
+        21.46
+      ],
+      "line": "Hi Ujjain."
+    },
+    {
+      "t": [
+        21.58,
+        26.52
+      ],
+      "line": "Are you making neoclassical mansions, villas, hotels, resorts or banquet halls?"
+    },
+    {
+      "t": [
+        27.1,
+        28.46
+      ],
+      "line": "We are Devyora."
+    },
+    {
+      "t": [
+        28.66,
+        34.84
+      ],
+      "line": "We manufacture GRC and FRP pillars, columns, capitals, brackets, cornices — everything."
+    },
+    {
+      "t": [
+        34.84,
+        40.82
+      ],
+      "line": "In-house at our 60,000+ square foot facility, with 25+ years of experience."
+    }
+  ]
+}

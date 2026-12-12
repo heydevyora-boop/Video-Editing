@@ -1,0 +1,16 @@
+# Media is disposable output — edit-plan.json is the source of truth (see
+# .claude/skills/video-editor/SKILL.md, step 5). Renders are reproducible with:
+#   python scripts/assemble.py --plan edited/<id>/edit-plan.json --out edited/<id>/final.mp4 --run
+raw/*.mp4
+raw/*.mov
+raw/*.MP4
+raw/*.MOV
+edited/**/*.mp4
+edited/**/*.mov
+assets/references/*.mp4
+assets/music/*
+
+# Python
+__pycache__/
+*.pyc
+.venv/

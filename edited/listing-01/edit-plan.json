@@ -1,0 +1,540 @@
+{
+  "project_id": "listing-01",
+  "style": "barsol-media",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "clips": [
+    {
+      "shot_id": "S1",
+      "source": "raw/listing-01-raw.mp4",
+      "in": 20.4,
+      "out": 21.6,
+      "crop": {
+        "x": 112,
+        "y": 158,
+        "w": 830,
+        "h": 1476
+      }
+    },
+    {
+      "shot_id": "S2",
+      "source": "raw/listing-01-raw.mp4",
+      "in": 21.6,
+      "out": 24.3
+    },
+    {
+      "shot_id": "S3",
+      "source": "raw/listing-01-raw.mp4",
+      "in": 24.3,
+      "out": 26.9,
+      "crop": {
+        "x": 64,
+        "y": 90,
+        "w": 938,
+        "h": 1668
+      }
+    },
+    {
+      "shot_id": "S4",
+      "source": "raw/listing-01-raw.mp4",
+      "in": 26.9,
+      "out": 28.55,
+      "crop": {
+        "x": 112,
+        "y": 158,
+        "w": 830,
+        "h": 1476
+      }
+    },
+    {
+      "shot_id": "S5",
+      "source": "raw/listing-01-raw.mp4",
+      "in": 28.55,
+      "out": 31.3
+    },
+    {
+      "shot_id": "S6",
+      "source": "raw/listing-01-raw.mp4",
+      "in": 31.3,
+      "out": 34.95,
+      "crop": {
+        "x": 64,
+        "y": 90,
+        "w": 938,
+        "h": 1668
+      }
+    },
+    {
+      "shot_id": "S7",
+      "source": "raw/listing-01-raw.mp4",
+      "in": 34.95,
+      "out": 38.3,
+      "crop": {
+        "x": 112,
+        "y": 158,
+        "w": 830,
+        "h": 1476
+      }
+    },
+    {
+      "shot_id": "S8",
+      "source": "raw/listing-01-raw.mp4",
+      "in": 38.3,
+      "out": 41.1
+    }
+  ],
+  "grade": {
+    "eq": "contrast=1.13:saturation=0.90:gamma=0.985:brightness=0.012",
+    "colorlevels": "rimin=0.035:gimin=0.035:bimin=0.045:romax=0.99:gomax=0.985:bomax=0.97",
+    "colorbalance": "rh=0.055:gh=0.015:bh=-0.045:rs=-0.02:gs=-0.01:bs=0.035",
+    "unsharp": "5:5:0.5:5:5:0.0",
+    "vignette": "PI/5.2"
+  },
+  "audio": {
+    "source": "raw/listing-01-raw.mp4",
+    "in": 20.4,
+    "out": 41.1,
+    "filters": "highpass=f=85,afftdn=nr=14:nf=-45,equalizer=f=250:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.6:g=2.5,acompressor=threshold=-18dB:ratio=3:attack=12:release=180,loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.95",
+    "fade_in": 0.25,
+    "fade_out": 0.5
+  },
+  "text_layers": [
+    {
+      "tier": "hero",
+      "text": "UJJAIN",
+      "start": 0.15,
+      "end": 1.2,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 242,
+      "color": "white",
+      "x": "(w-text_w)/2",
+      "y": "106+22*(1-min(1,(t-0.15)/0.11))",
+      "border_width": 11,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 8,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,0.15),0,if(lt(t,0.15+0.09),(t-0.15)/0.09,if(lt(t,1.2-0.07),1,if(lt(t,1.2),(1.2-t)/0.07,0))))"
+    },
+    {
+      "tier": "setup",
+      "text": "are you making",
+      "start": 1.18,
+      "end": 3.85,
+      "font": "assets/fonts/Inter-SemiBold.otf",
+      "size": 56,
+      "color": "white@0.92",
+      "x": "(w-text_w)/2",
+      "y": "74+22*(1-min(1,(t-1.18)/0.11))",
+      "border_width": 3,
+      "border_color": "black@0.55",
+      "shadow": {
+        "x": 0,
+        "y": 2,
+        "color": "black@0.4"
+      },
+      "alpha": "if(lt(t,1.18),0,if(lt(t,1.18+0.09),(t-1.18)/0.09,if(lt(t,3.85-0.07),1,if(lt(t,3.85),(3.85-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "NEOCLASSICAL",
+      "start": 1.96,
+      "end": 2.6,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 138,
+      "color": "0xE63329",
+      "x": "(w-text_w)/2",
+      "y": "184+22*(1-min(1,(t-1.96)/0.11))",
+      "border_width": 6,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 4,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,1.96),0,if(lt(t,1.96+0.09),(t-1.96)/0.09,if(lt(t,2.6-0.07),1,if(lt(t,2.6),(2.6-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "MANSIONS",
+      "start": 2.6,
+      "end": 3.85,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 190,
+      "color": "white",
+      "x": "(w-text_w)/2",
+      "y": "146+22*(1-min(1,(t-2.6)/0.11))",
+      "border_width": 8,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 6,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,2.6),0,if(lt(t,2.6+0.09),(t-2.6)/0.09,if(lt(t,3.85-0.07),1,if(lt(t,3.85),(3.85-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "VILLAS",
+      "start": 3.9,
+      "end": 4.48,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 240,
+      "color": "white",
+      "x": "(w-text_w)/2",
+      "y": "108+22*(1-min(1,(t-3.9)/0.11))",
+      "border_width": 10,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 8,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,3.9),0,if(lt(t,3.9+0.09),(t-3.9)/0.09,if(lt(t,4.48-0.07),1,if(lt(t,4.48),(4.48-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "HOTELS",
+      "start": 4.5,
+      "end": 4.92,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 240,
+      "color": "white",
+      "x": "(w-text_w)/2",
+      "y": "108+22*(1-min(1,(t-4.5)/0.11))",
+      "border_width": 10,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 8,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,4.5),0,if(lt(t,4.5+0.09),(t-4.5)/0.09,if(lt(t,4.92-0.07),1,if(lt(t,4.92),(4.92-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "RESORTS",
+      "start": 4.96,
+      "end": 5.56,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 230,
+      "color": "white",
+      "x": "(w-text_w)/2",
+      "y": "116+22*(1-min(1,(t-4.96)/0.11))",
+      "border_width": 10,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 7,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,4.96),0,if(lt(t,4.96+0.09),(t-4.96)/0.09,if(lt(t,5.56-0.07),1,if(lt(t,5.56),(5.56-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "BANQUET HALLS",
+      "start": 5.6,
+      "end": 6.46,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 128,
+      "color": "0xE63329",
+      "x": "(w-text_w)/2",
+      "y": "186+22*(1-min(1,(t-5.6)/0.11))",
+      "border_width": 5,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 4,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,5.6),0,if(lt(t,5.6+0.09),(t-5.6)/0.09,if(lt(t,6.46-0.07),1,if(lt(t,6.46),(6.46-t)/0.07,0))))"
+    },
+    {
+      "tier": "setup",
+      "text": "we are",
+      "start": 6.55,
+      "end": 7.42,
+      "font": "assets/fonts/Inter-SemiBold.otf",
+      "size": 64,
+      "color": "white@0.92",
+      "x": "(w-text_w)/2",
+      "y": "59+22*(1-min(1,(t-6.55)/0.11))",
+      "border_width": 3,
+      "border_color": "black@0.55",
+      "shadow": {
+        "x": 0,
+        "y": 2,
+        "color": "black@0.4"
+      },
+      "alpha": "if(lt(t,6.55),0,if(lt(t,6.55+0.09),(t-6.55)/0.09,if(lt(t,7.42-0.07),1,if(lt(t,7.42),(7.42-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "DEVYORA",
+      "start": 7.4,
+      "end": 8.12,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 224,
+      "color": "0xE63329",
+      "x": "(w-text_w)/2",
+      "y": "120+22*(1-min(1,(t-7.4)/0.11))",
+      "border_width": 10,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 7,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,7.4),0,if(lt(t,7.4+0.09),(t-7.4)/0.09,if(lt(t,8.12-0.07),1,if(lt(t,8.12),(8.12-t)/0.07,0))))"
+    },
+    {
+      "tier": "setup",
+      "text": "we manufacture",
+      "start": 8.22,
+      "end": 10.88,
+      "font": "assets/fonts/Inter-SemiBold.otf",
+      "size": 64,
+      "color": "white@0.92",
+      "x": "(w-text_w)/2",
+      "y": "73+22*(1-min(1,(t-8.22)/0.11))",
+      "border_width": 3,
+      "border_color": "black@0.55",
+      "shadow": {
+        "x": 0,
+        "y": 2,
+        "color": "black@0.4"
+      },
+      "alpha": "if(lt(t,8.22),0,if(lt(t,8.22+0.09),(t-8.22)/0.09,if(lt(t,10.88-0.07),1,if(lt(t,10.88),(10.88-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "GRC",
+      "start": 8.8,
+      "end": 9.75,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 240,
+      "color": "0xE63329",
+      "x": "(w-text_w)/2",
+      "y": "108+22*(1-min(1,(t-8.8)/0.11))",
+      "border_width": 10,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 8,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,8.8),0,if(lt(t,8.8+0.09),(t-8.8)/0.09,if(lt(t,9.75-0.07),1,if(lt(t,9.75),(9.75-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "FRP",
+      "start": 10.2,
+      "end": 10.88,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 244,
+      "color": "white",
+      "x": "(w-text_w)/2",
+      "y": "105+22*(1-min(1,(t-10.2)/0.11))",
+      "border_width": 11,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 8,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,10.2),0,if(lt(t,10.2+0.09),(t-10.2)/0.09,if(lt(t,10.88-0.07),1,if(lt(t,10.88),(10.88-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "PILLARS",
+      "start": 10.9,
+      "end": 11.34,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 240,
+      "color": "white",
+      "x": "(w-text_w)/2",
+      "y": "108+22*(1-min(1,(t-10.9)/0.11))",
+      "border_width": 10,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 8,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,10.9),0,if(lt(t,10.9+0.09),(t-10.9)/0.09,if(lt(t,11.34-0.07),1,if(lt(t,11.34),(11.34-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "COLUMNS",
+      "start": 11.36,
+      "end": 11.95,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 206,
+      "color": "white",
+      "x": "(w-text_w)/2",
+      "y": "133+22*(1-min(1,(t-11.36)/0.11))",
+      "border_width": 9,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 6,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,11.36),0,if(lt(t,11.36+0.09),(t-11.36)/0.09,if(lt(t,11.95-0.07),1,if(lt(t,11.95),(11.95-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "CAPITALS",
+      "start": 11.98,
+      "end": 13.17,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 216,
+      "color": "white",
+      "x": "(w-text_w)/2",
+      "y": "126+22*(1-min(1,(t-11.98)/0.11))",
+      "border_width": 9,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 7,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,11.98),0,if(lt(t,11.98+0.09),(t-11.98)/0.09,if(lt(t,13.17-0.07),1,if(lt(t,13.17),(13.17-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "BRACKETS",
+      "start": 13.22,
+      "end": 13.82,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 200,
+      "color": "white",
+      "x": "(w-text_w)/2",
+      "y": "138+22*(1-min(1,(t-13.22)/0.11))",
+      "border_width": 9,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 6,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,13.22),0,if(lt(t,13.22+0.09),(t-13.22)/0.09,if(lt(t,13.82-0.07),1,if(lt(t,13.82),(13.82-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "CORNICES",
+      "start": 13.86,
+      "end": 14.52,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 208,
+      "color": "0xE63329",
+      "x": "(w-text_w)/2",
+      "y": "132+22*(1-min(1,(t-13.86)/0.11))",
+      "border_width": 9,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 6,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,13.86),0,if(lt(t,13.86+0.09),(t-13.86)/0.09,if(lt(t,14.52-0.07),1,if(lt(t,14.52),(14.52-t)/0.07,0))))"
+    },
+    {
+      "tier": "setup",
+      "text": "in-house at our",
+      "start": 14.6,
+      "end": 17.02,
+      "font": "assets/fonts/Inter-SemiBold.otf",
+      "size": 64,
+      "color": "white@0.92",
+      "x": "(w-text_w)/2",
+      "y": "73+22*(1-min(1,(t-14.6)/0.11))",
+      "border_width": 3,
+      "border_color": "black@0.55",
+      "shadow": {
+        "x": 0,
+        "y": 2,
+        "color": "black@0.4"
+      },
+      "alpha": "if(lt(t,14.6),0,if(lt(t,14.6+0.09),(t-14.6)/0.09,if(lt(t,17.02-0.07),1,if(lt(t,17.02),(17.02-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "60,000+",
+      "start": 15.88,
+      "end": 17.02,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 214,
+      "color": "0xE63329",
+      "x": "(w-text_w)/2",
+      "y": "116+22*(1-min(1,(t-15.88)/0.11))",
+      "border_width": 9,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 7,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,15.88),0,if(lt(t,15.88+0.09),(t-15.88)/0.09,if(lt(t,17.02-0.07),1,if(lt(t,17.02),(17.02-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "SQ FT FACILITY",
+      "start": 17.05,
+      "end": 17.92,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 138,
+      "color": "white",
+      "x": "(w-text_w)/2",
+      "y": "178+22*(1-min(1,(t-17.05)/0.11))",
+      "border_width": 6,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 4,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,17.05),0,if(lt(t,17.05+0.09),(t-17.05)/0.09,if(lt(t,17.92-0.07),1,if(lt(t,17.92),(17.92-t)/0.07,0))))"
+    },
+    {
+      "tier": "hero",
+      "text": "25+ YEARS",
+      "start": 18.1,
+      "end": 20.7,
+      "font": "assets/fonts/Anton-Regular.ttf",
+      "size": 190,
+      "color": "0xE63329",
+      "x": "(w-text_w)/2",
+      "y": "146+22*(1-min(1,(t-18.1)/0.11))",
+      "border_width": 8,
+      "border_color": "black",
+      "shadow": {
+        "x": 0,
+        "y": 6,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,18.1),0,if(lt(t,18.1+0.09),(t-18.1)/0.09,if(lt(t,20.7-0.07),1,if(lt(t,20.7),(20.7-t)/0.07,0))))"
+    },
+    {
+      "tier": "tag",
+      "text": "DEVYORA",
+      "start": 19.0,
+      "end": 20.7,
+      "font": "assets/fonts/Inter-SemiBold.otf",
+      "size": 46,
+      "color": "white@0.95",
+      "x": "w*0.615-text_w/2",
+      "y": "1622+22*(1-min(1,(t-19.0)/0.11))",
+      "border_width": 3,
+      "border_color": "black@0.5",
+      "shadow": {
+        "x": 0,
+        "y": 2,
+        "color": "black@0.45"
+      },
+      "alpha": "if(lt(t,19.0),0,if(lt(t,19.0+0.09),(t-19.0)/0.09,if(lt(t,20.7-0.07),1,if(lt(t,20.7),(20.7-t)/0.07,0))))"
+    }
+  ]
+}
