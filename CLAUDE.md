@@ -73,16 +73,19 @@ they read/write the manifest and files under `projects/<project-id>/`.
 ## External tools this pipeline wraps
 
 These are installed dependencies, not vendored into this repository (their upstream
-source trees are large and versioned independently):
+source trees are large and versioned independently). See `TOOLING.md` for the
+current verified-installed state of this container (what's actually present,
+how it was tested, and where model weights live) — the table below is the
+general install reference, not a status report:
 
 | Tool | Used by | Install |
 |---|---|---|
 | FFmpeg / ffprobe | render-export, every QC script | `apt-get install ffmpeg` or https://ffmpeg.org |
 | SAM 2.1 (segment-anything-2) | subject-segmentation | `pip install git+https://github.com/facebookresearch/sam2.git` + checkpoint |
 | RobustVideoMatting | video-matting | `pip install -r requirements_inference.txt` from https://github.com/PeterL1n/RobustVideoMatting, `inference.py` CLI |
-| openai-whisper | speech-captions | `pip install -U openai-whisper` |
-| ComfyUI | background-generation | run as a local server (`python main.py`), driven via its `/prompt` HTTP + websocket API |
-| Remotion (`@remotion/*`) | motion-design, render-export, speech-captions' caption display | Node project under `projects/<project-id>/remotion/`, see `remotion-*` skills this repo references |
+| openai-whisper / faster-whisper | speech-captions | `pip install -U openai-whisper` or `pip install faster-whisper` |
+| ComfyUI | background-generation | run as a local server (`python main.py --cpu` if no GPU), driven via its `/prompt` HTTP + websocket API |
+| Remotion (`@remotion/*`) | motion-design, render-export, speech-captions' caption display | Node project under `projects/<project-id>/remotion/` — copy `assets/templates/remotion/base/` rather than scaffolding from scratch, see `remotion-*` skills this repo references |
 
 If a tool isn't installed or reachable, the responsible skill says so explicitly
 and stops rather than faking output.

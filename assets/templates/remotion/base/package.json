@@ -1,0 +1,17 @@
+{
+  "name": "pipeline-remotion-base",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Base Remotion project the motion-design skill copies into projects/<id>/remotion/",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render",
+    "compositions": "remotion compositions"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.370",
+    "remotion": "4.0.370",
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  }
+}
