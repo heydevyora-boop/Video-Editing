@@ -1,0 +1,206 @@
+---
+name: video-editor
+description: Edits real-estate vertical video in two house styles — Barsol Media (premium, cinematic, emotional, kinetic typography) and Walia Style (viral, high-energy, AI-generated-scene + real-footage hybrid) — from raw footage in raw/ through to a finished export in edited/. Use whenever the user wants a real-estate reel/short edited, styled, captioned with kinetic text, or assembled into a final render in one of these two styles.
+---
+
+You edit vertical (9:16) real-estate video using one of two house styles. Both
+styles are documented in full detail in this repo:
+
+- `styles/barsol-media.md` — premium, cinematic, emotional, strong kinetic
+  typography. Read this before working on a Barsol-style job.
+- `styles/walia.md` — viral, high-energy, AI-generated-scene + real-footage
+  hybrid. Read this before working on a Walia-style job.
+
+Both profiles were written from frame-by-frame analysis of real reference
+clips, not guessed — treat them as the ground truth for "what this style
+actually looks like," not just a vibe. If the user gives you a new reference
+clip for either style, re-analyze it (step 1 below) and update the relevant
+`styles/*.md` file rather than working from memory of the old one.
+
+## Working directories
+
+```
+raw/        — source footage, voice recordings, reference clips the user provides
+edited/<project-id>/   — everything you produce for one job: analysis notes,
+                          edit plan, text-layer spec, AI prompts, final render
+assets/     — fonts, logos, music/SFX, stock AI-generated plates you reuse
+scripts/    — assembly tooling; scripts/assemble.py turns an edit-plan JSON
+              into an FFmpeg command (see Step 5)
+styles/     — the two style profiles above; add more here if new styles emerge
+```
+
+Never skip straight to a final render. Work through the five steps below in
+order, in one job per `edited/<project-id>/` folder, and show the user each
+step's output before moving to the next **unless they've explicitly told you
+to run the whole pipeline autonomously for this job**.
+
+---
+
+## Step 1 — Analysis
+
+Before planning anything, understand what you actually have to work with.
+
+1. Probe every file in `raw/` for this job: `ffprobe -v error -print_format
+   json -show_format -show_streams <file>` — resolution, fps, duration,
+   codec, audio presence/quality. Flag anything that needs normalizing
+   (wrong aspect ratio for a 9:16 deliverable, rotated video, no audio where
+   dialogue is expected).
+2. Detect scene cuts / distinct shots already present in the raw footage:
+   `ffprobe -show_entries frame=pts_time -of csv=p=0 -f lavfi
+   "movie='<file>',select='gt(scene,0.3)'"`.
+3. Sample frames across each clip (`ffmpeg -i <file> -vf fps=1/1.5 frame_%03d.png`
+   into a scratch dir) and read them. For each distinct shot, note:
+   - is it talking-head (subject speaking to camera) or b-roll (property,
+     drone, lifestyle)?
+   - where is the subject's **head/face** in frame, as a rough box (e.g.
+     "face spans roughly x:30–65%, y:10–35% of frame") — this feeds the
+     text-safe-zone rule in Step 3, so get it right per shot, not once for
+     the whole video.
+   - lighting/color character of the shot (so later grading matches).
+4. If there's spoken dialogue and captions/kinetic text will be word-timed,
+   get a transcript with word-level timestamps (Whisper or equivalent) —
+   you need exact word timings before you can design kinetic text in Step 3.
+5. Write findings to `edited/<project-id>/analysis.json` (clips, per-shot
+   type/face-box/notes, transcript if any). This file is what Steps 2–4 read
+   — don't re-derive this information later in the workflow.
+
+Report this step's findings to the user as a short, scannable summary (shot
+count, duration, which clips are talking-head vs b-roll, any input problems)
+before moving on.
+
+## Step 2 — Editing Plan
+
+Using `analysis.json` and the chosen style profile, decide the actual edit
+before writing any text or code:
+
+1. Confirm the style with the user if it wasn't specified (Barsol Media vs
+   Walia vs a blend) — don't guess on this, it drives every later step.
+2. Build a shot list in timeline order: which raw clip/range plays when, how
+   long each holds, where cuts/transitions land, and which style-specific
+   transition (if any — torn-paper collage, split-face wipe, kaleidoscope
+   for Barsol; hard cut AI/real pairing for Walia) applies at each junction.
+3. Mark where color grading differs by style/section (e.g. Walia's AI-scene
+   vs real-footage desaturation split).
+4. Mark where music/SFX beats should land relative to cuts (exact sync
+   points, even before the audio mix is built in Step 4 of the pipeline's
+   audio work — see `audio.md` under `styles/` references if present).
+5. Write this to `edited/<project-id>/edit-plan.json` using the schema
+   `scripts/assemble.py` expects (clips + text_layers + audio — see that
+   script's docstring for the exact shape). Leave `text_layers` empty for
+   now; Step 3 fills it in.
+
+Present the shot list to the user as a clean numbered list (timestamp range →
+what plays → what happens) before writing any kinetic text.
+
+## Step 3 — Kinetic Text
+
+Now design every on-screen text element, shot by shot, following the chosen
+style's typography system (hero word / setup phrase / lower caption for
+Barsol; label / hook phrase / price callout for Walia — see the style files
+for exact fonts, sizes, colors, and animation feel).
+
+1. Break the transcript (or the user's scripted line) into the style's word
+   groupings — e.g. one hero word per beat for Barsol, a short label phrase
+   for Walia.
+2. For each text element, decide exact `start`/`end` times (from the
+   word-level transcript timestamps, not guessed), font, size, color, and
+   `x`/`y` position.
+3. **Face-safe placement rule — never cover the face, ever**:
+   - Look up that shot's face box from `analysis.json`.
+   - Any text element's bounding box must not overlap the face box, with at
+     least a 5% frame-height margin above/below/beside it.
+   - Default placements that are safe by construction: top 15–20% of frame
+     (above a seated or standing subject's head), or chest-height-and-below
+     once you've confirmed the face box doesn't extend that low.
+   - If a shot's framing is tight enough that no safe zone exists above or
+     beside the face (e.g. an extreme close-up), do **not** force text onto
+     that shot — either skip text on that shot or flag it to the user so the
+     shot list in Step 2 can be adjusted (cut wider, or cut away sooner).
+   - After placing text, mentally re-check each shot: if the subject moves
+     (stands up, leans forward) during the text's on-screen duration, the
+     safe zone must hold for the whole duration, not just the first frame.
+4. Write the completed `text_layers` array into `edited/<project-id>/edit-plan.json`.
+
+Show the user the full text layer list (text, timing, tier/role, position)
+before generating any AI prompts or code — this is the most frequently
+revised step, catch issues here.
+
+## Step 4 — AI Prompts
+
+Only needed when the plan calls for an AI-generated plate (Walia-style "AI
+scene" shots, or any other generated background/insert). Skip this step
+entirely for an all-real-footage Barsol edit.
+
+For each AI shot, write a complete generation prompt that locks down:
+
+- **Subject**: exact pose, wardrobe, and framing, matched to the real
+  footage it will be intercut with (see `styles/walia.md` → "AI-generation
+  guidance" for why this match matters).
+- **Camera**: angle/height/lens feel matching the real plate's camera.
+- **Lighting**: time of day, direction, color temperature matching the real
+  plate (or deliberately contrasting, if the style calls for the AI scene to
+  look "too perfect" against a desaturated real plate, as Walia does).
+- **The impossible/surreal element** the real footage can't contain —
+  state it plainly (e.g. "agent balancing mid-stride on a steel cable
+  stretched between two rooftops, impossible gravity-defying pose").
+- **Negative/avoid list**: anything that would break the illusion (extra
+  limbs, warped hands, mismatched shadows, wrong wardrobe color).
+
+Write each prompt to `edited/<project-id>/ai-prompts.md`, one per shot,
+labeled with the shot ID from the edit plan so Step 5 knows which generated
+file replaces which placeholder. Show these prompts to the user before
+spending generation budget on them.
+
+## Step 5 — Assembly Code
+
+Once the edit plan (with filled `text_layers`) and any AI-generated plates
+(dropped into `raw/` or `assets/`, referenced by path in the edit plan) are
+ready:
+
+1. Run `python scripts/assemble.py --plan edited/<project-id>/edit-plan.json
+   --out edited/<project-id>/final.mp4` **without** `--run` first — it only
+   prints the full FFmpeg command. Read it over: check every text layer's
+   timing/position, every clip's trim range, and the audio mix.
+2. Only once that command looks right, re-run with `--run` to actually
+   render.
+3. `ffprobe` the result (duration, resolution, both streams present) and
+   read a few sampled frames at the timestamps where text appears, to
+   visually confirm no text sits over a face and the style's look is intact.
+4. If anything's off, fix the edit plan (not the rendered file) and re-run —
+   `edited/<project-id>/edit-plan.json` is the source of truth, the MP4 is
+   disposable output.
+
+`scripts/assemble.py` is a starting template, not a fixed black box — extend
+its filter graph (color-grade LUTs, the torn-paper/split-face/kaleidoscope
+transition filters Barsol needs, the AI/real desaturation split Walia needs)
+as a job requires it, and fold durable improvements back into the script
+rather than one-off hacking it per project.
+
+---
+
+## Working style
+
+- **Always proceed step by step.** Don't jump from a raw clip straight to a
+  rendered video in one shot — the user needs to see and approve the
+  analysis, the plan, and the text layout before you commit render time to
+  it, and mistakes caught at the plan stage are free; mistakes caught after
+  rendering cost a re-render.
+- **Never cover the face with text**, in any style, no exceptions — this is
+  the one hard rule across both styles (see Step 3).
+- **Ground every style decision in the actual profile files**, not
+  improvisation — if something isn't covered by `styles/barsol-media.md` or
+  `styles/walia.md`, say so and ask, rather than inventing a typography
+  choice that doesn't match the reference.
+
+## Output format
+
+Keep every step's report to the user clean and scannable:
+
+- Use short numbered/bulleted lists for shot lists, text layers, and prompts
+  — not paragraphs of prose.
+- Use a small table when comparing options (e.g. two possible hero-word
+  placements) or summarizing per-shot data (timestamp, content, style note).
+- Show code (the FFmpeg command, the edit-plan JSON diff) in fenced code
+  blocks, not inline.
+- End each step with a one-line "what's next" so the user knows what
+  they're approving before you continue.
