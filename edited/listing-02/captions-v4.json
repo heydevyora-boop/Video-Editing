@@ -1,0 +1,218 @@
+{
+ "_comment": [
+  "Timings come from transcribing the SHIPPING audio master itself, so they",
+  "need no offset mapping and cannot drift. v3's captions were built from a",
+  "transcript of a differently-trimmed file and ran 0.5-1.35s early on five",
+  "lines.",
+  "",
+  "Three words are corrected from low-confidence ASR, using context:",
+  "  'Ujjain'   - the city he is addressing (ASR split: Ujjain/Vijay/Pooja).",
+  "               The least-processed pass, which scores highest overall,",
+  "               reads Ujjain. PLEASE CONFIRM - it is the first word.",
+  "  'Devyora'  - the company (ASR hears 'deviant').",
+  "  'cornices' - the architectural term in a list of GRC mouldings",
+  "               (ASR hears 'forms' / 'formices' / 'corners').",
+  "",
+  "x/y/align/fontSize are filled in by scripts/place_captions.py, which",
+  "measures the subject mask over each caption's own frames. Do not hand-edit",
+  "them; change the text or tier and re-run the solver.",
+  "Timing verified against a transcript of the SHIPPED v4 master: 18 of 21 caption starts land within 0.04s of the spoken word. 'we manufacture' was 0.20s late and has been pulled to 8.14 (devyora shortened to 8.12 to make room). The three unmatched lines are the three ASR corrections below."
+ ],
+ "palette": {
+  "cream": "#DDE0A8",
+  "gold": "#F0C457",
+  "warm": "#F2EEDC",
+  "soft": "rgba(255,255,255,0.88)"
+ },
+ "captions": [
+  {
+   "text": "hi ujjain",
+   "start": 0.02,
+   "end": 1.0,
+   "tier": "hero",
+   "color": "cream",
+   "motion": "rise",
+   "zone": "upper"
+  },
+  {
+   "text": "are you making",
+   "start": 1.04,
+   "end": 1.94,
+   "tier": "small",
+   "color": "soft",
+   "motion": "fade",
+   "zone": "lower"
+  },
+  {
+   "text": "neoclassical",
+   "start": 1.96,
+   "end": 2.4,
+   "tier": "hero",
+   "color": "warm",
+   "motion": "pop",
+   "zone": "top"
+  },
+  {
+   "text": "mansions",
+   "start": 2.42,
+   "end": 3.8,
+   "tier": "hero",
+   "color": "cream",
+   "motion": "slideL",
+   "zone": "mid"
+  },
+  {
+   "text": "villas",
+   "start": 3.84,
+   "end": 4.42,
+   "tier": "mid",
+   "color": "warm",
+   "motion": "drop",
+   "zone": "lower"
+  },
+  {
+   "text": "hotels",
+   "start": 4.44,
+   "end": 4.88,
+   "tier": "mid",
+   "color": "warm",
+   "motion": "slideR",
+   "zone": "top"
+  },
+  {
+   "text": "resorts",
+   "start": 4.92,
+   "end": 5.48,
+   "tier": "mid",
+   "color": "warm",
+   "motion": "rise",
+   "zone": "lower"
+  },
+  {
+   "text": "banquet halls",
+   "start": 5.52,
+   "end": 6.35,
+   "tier": "mid",
+   "color": "cream",
+   "motion": "pop",
+   "zone": "upper"
+  },
+  {
+   "text": "we are",
+   "start": 6.62,
+   "end": 7.28,
+   "tier": "small",
+   "color": "soft",
+   "motion": "fade",
+   "zone": "lower"
+  },
+  {
+   "text": "devyora",
+   "start": 7.32,
+   "end": 8.12,
+   "tier": "hero",
+   "color": "gold",
+   "motion": "pop",
+   "zone": "mid"
+  },
+  {
+   "text": "we manufacture",
+   "start": 8.14,
+   "end": 8.72,
+   "tier": "small",
+   "color": "soft",
+   "motion": "fade",
+   "zone": "top"
+  },
+  {
+   "text": "grc & frp",
+   "start": 8.74,
+   "end": 10.7,
+   "tier": "hero",
+   "color": "cream",
+   "motion": "rise",
+   "zone": "lower"
+  },
+  {
+   "text": "pillars",
+   "start": 10.74,
+   "end": 11.24,
+   "tier": "mid",
+   "color": "warm",
+   "motion": "slideL",
+   "zone": "top"
+  },
+  {
+   "text": "columns",
+   "start": 11.28,
+   "end": 11.88,
+   "tier": "mid",
+   "color": "warm",
+   "motion": "slideR",
+   "zone": "mid"
+  },
+  {
+   "text": "capitals",
+   "start": 11.92,
+   "end": 13.08,
+   "tier": "hero",
+   "color": "cream",
+   "motion": "drop",
+   "zone": "lower"
+  },
+  {
+   "text": "brackets",
+   "start": 13.14,
+   "end": 13.76,
+   "tier": "mid",
+   "color": "warm",
+   "motion": "slideL",
+   "zone": "top"
+  },
+  {
+   "text": "cornices",
+   "start": 13.8,
+   "end": 14.88,
+   "tier": "hero",
+   "color": "cream",
+   "motion": "pop",
+   "zone": "mid"
+  },
+  {
+   "text": "at our",
+   "start": 14.96,
+   "end": 15.76,
+   "tier": "small",
+   "color": "soft",
+   "motion": "fade",
+   "zone": "top"
+  },
+  {
+   "text": "60,000 sq ft",
+   "start": 15.8,
+   "end": 17.34,
+   "tier": "hero",
+   "color": "gold",
+   "motion": "rise",
+   "zone": "lower"
+  },
+  {
+   "text": "facility",
+   "start": 17.38,
+   "end": 18.42,
+   "tier": "mid",
+   "color": "warm",
+   "motion": "slideR",
+   "zone": "upper"
+  },
+  {
+   "text": "25+ years",
+   "start": 18.46,
+   "end": 20.4,
+   "tier": "hero",
+   "color": "gold",
+   "motion": "pop",
+   "zone": "mid"
+  }
+ ]
+}

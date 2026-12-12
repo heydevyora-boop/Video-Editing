@@ -1,28 +1,81 @@
-# Caption system: text-behind-subject
+# Caption system: placed kinetic captions
 
 Derived from frame-by-frame analysis of two reference clips
 (`assets/references/ref-c.mp4`, `ref-d.mp4`). This is a **caption system**, not
-a whole style — it layers on top of a style's cut and grade (it is currently
-used with the Barsol Media cut on `listing-01`).
+a whole style — it layers on top of a style's cut and grade.
 
-## The defining technique
+## The two techniques, and when each applies
 
-The hero word is drawn **behind the subject**, occluded by their head and
-shoulders. That one choice is what separates this look from older caption
-styles, and it is why the text can sit across the middle of frame — exactly
-where a talking head's face is — without ever covering the face.
+The references do something specific: the hero word is drawn **behind the
+subject**, occluded by their head and shoulders. That is what lets text sit
+across the middle of frame without ever covering a face, and it reads as
+expensive.
 
-It requires a per-frame alpha matte of the subject. `scripts/matte.py` produces
-one with RobustVideoMatting; `scripts/assemble.py` composites it when the edit
-plan carries a `matte` block:
+It only works when the subject leaves usable background. Measure before
+committing to it. On `listing-02` the subject's silhouette starts at y=0.23
+and runs to the bottom edge, nearly edge to edge horizontally — so
+behind-compositing left nothing but a thin strip above his head, and words
+placed anywhere else came out as `u__ain` and `de__ora`. Text that is
+*supposed* to be partly hidden and text that is *accidentally* unreadable
+look identical to a viewer; the second is just a bug.
 
-```json
-"matte": {"source": "edited/<id>/alpha-matte.mkv", "feather": 0.6}
-```
+So:
 
-The picture is split: captions are drawn on one copy, the matted subject is
-laid back over the top. Store the matte **losslessly** (FFV1 gray) — a lossy
-matte makes "fully opaque" slightly less than opaque.
+- **Subject leaves real background** (wider framing, subject off to one side)
+  → composite behind, per `scripts/composite_text_behind.py`. Keep the matte
+  lossless (FFV1 gray) — a lossy matte makes "fully opaque" slightly less
+  than opaque — and regenerate PTS on every layer (`setpts=N/FRAME_RATE/TB`),
+  or an `overlay` will pair a frame with a stale matte.
+- **Subject fills the frame** → composite in front, and solve placement so
+  the text never lands on the head. This is the `listing-02` case.
+
+Either way the placement problem is the same, and it is not a thing to
+eyeball.
+
+## Placement is measured, never guessed
+
+`scripts/place_captions.py` decides where each caption goes by measuring the
+frames that caption will actually be on screen for:
+
+1. `scripts/facetrack.py` runs YuNet over the cut to get a per-frame face box,
+   padded upward for hair and forehead, with short gaps bridged.
+2. The solver unions those boxes with a head region derived from the verified
+   alpha matte. Both, deliberately: the detector false-positives on
+   architecture during cutaways, and the matte alone can't tell head from
+   shoulder. Belt and braces.
+3. `scripts/measure_captions.py` renders each line and measures its real alpha
+   bounding box, so the solver knows the true width. Character-count estimates
+   are off by -19%..+15% — enough on their own to push a line off frame.
+4. A candidate position is rejected outright if a single head pixel falls
+   inside its padded box.
+
+A caption that cannot be placed is reported as an error, not quietly shoved
+somewhere. That is the point: if there is nowhere clear, the fix is to shorten
+the line, drop a tier, or cut away — not to let the renderer decide.
+
+## Movement around the frame
+
+Captions must not all stack in one band — that is the single clearest tell of
+a template. The spec names a **zone** per caption (`top`, `upper`, `mid`,
+`lower`) and the solver finds clear space inside it, falling back to the
+nearest other zone and saying so when the preferred one is blocked.
+
+Zones exist because the obvious alternative is worse. Letting the solver simply
+maximise distance from the previous caption does produce variety, but it
+thrashes top-bottom-top-bottom twice a second, which reads as a glitch rather
+than a decision. Vary deliberately: no zone twice in a row, and let the four
+share the load.
+
+Expect some zones to be unavailable on a given cut. On `listing-02` the
+`upper` zone (0.215-0.350) collides with his head on every frame, so every
+caption assigned to it falls back — that is the system working, not failing.
+
+## Entrance motion
+
+Each line gets its own entrance so consecutive words don't arrive identically:
+`rise`, `drop`, `pop`, `slideL`, `slideR`, `fade`. All read the same spring
+curve, so the timing stays consistent while the direction differs, and all
+carry a slow drift over the caption's life so nothing sits dead-still.
 
 ## Typography
 

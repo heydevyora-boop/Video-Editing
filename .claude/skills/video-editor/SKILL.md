@@ -222,9 +222,15 @@ ready:
 
 These are mistakes already made on real jobs. They cost a re-render each.
 
-- **Verify sequentially, never by seeking.** `VideoCapture.set(POS_FRAMES)`
-  into H.264 lands on the wrong frame and will invent failures — it produced
-  three false readings in one afternoon. Read frames in order.
+- **Read video sequentially, never by seeking — when planning as well as when
+  verifying.** `VideoCapture.set(POS_FRAMES)` lands on the wrong frame. It
+  produced three false QC readings in one afternoon, and later it did real
+  damage: the caption placement solver seeked to each caption's frame range to
+  work out where the subject's head was, got the wrong frames, and cleared
+  positions that were not clear. Seven frames shipped with text across his face
+  while every plan-level check reported PASS. If a tool needs many frames, read
+  the file through once and keep what it needs — that is faster than seeking
+  anyway.
 - **Measure the output's own timeline.** Pause/speech timestamps from the raw
   footage are meaningless after an edit re-times everything; find real pauses
   with `silencedetect` on the render.
@@ -234,6 +240,19 @@ These are mistakes already made on real jobs. They cost a re-render each.
   frames short makes `-shortest` truncate the *picture*.
 - **`tblend` emits one frame fewer than it consumes**, so it cannot be used to
   widen a matte in time without desyncing every layer.
+- **Never estimate caption width from the character count.** A count-based
+  guess is off by -19%..+15% depending on which letters a word happens to
+  contain, which is more than enough to push a line past the frame edge. Run
+  `scripts/measure_captions.py` to measure the real rendered box and feed it
+  to `scripts/place_captions.py --metrics`. Reserve a little beyond the
+  measurement too (`EDGE_SAFETY`), because the last columns of anti-aliased
+  shadow land outside the box that was planned.
+- **Remotion exits 0 on some fatal render errors.** A transparent render
+  without `--image-format=png` fails with a clear message but still returns
+  success, so a pipeline that trusts the exit code will happily carry on with
+  no file. Always confirm the output file exists and has the frame count you
+  expect, and never pipe a render through `tail -n` so small that it eats the
+  error line.
 
 `scripts/assemble.py` is a starting template, not a fixed black box — extend
 its filter graph (color-grade LUTs, the torn-paper/split-face/kaleidoscope
