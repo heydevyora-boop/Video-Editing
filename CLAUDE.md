@@ -6,6 +6,18 @@ orchestrates eight specialist skills — each wrapping one external tool — to 
 raw clips into a graded, captioned, scored, final render. A quality-control pass
 gates the output before it is considered done.
 
+Two companion documents govern how this system operates and are required
+reading before significant pipeline work, not just this file:
+
+- **`MASTER_SYSTEM_PROMPT.md`** — the operating charter: the role and quality
+  bar for each wrapped tool (FFmpeg, ComfyUI, OpenCV, Whisper, RVM, SAM 2),
+  and the 6-phase execution process (input analysis → tool selection →
+  execution → compositing → QC → export) every editing task follows.
+- **`SKILLS.md`** — the orchestration contract: how skills are discovered,
+  registered, routed to, coordinated through the manifest, validated and
+  recovered from failure. Includes the master skill registry (what each
+  skill wraps, its inputs/outputs, and known gaps).
+
 ## Pipeline
 
 ```
