@@ -121,6 +121,14 @@ def build_video_chain(plan):
         filters.append(f"[{label}]{','.join(grade_chain)}[vgrade]")
         label = "vgrade"
 
+    matte = plan.get("matte")
+    if matte:
+        # Text goes BEHIND the subject: the graded picture is used twice — once
+        # as the backdrop the text is drawn on, once as the foreground cut out
+        # by the alpha matte and laid back over the text.
+        filters.append(f"[{label}]split=2[vbg][vfg]")
+        label = "vbg"
+
     for i, layer in enumerate(plan.get("text_layers", [])):
         parts = [
             f"fontfile={layer['font']}",
@@ -144,6 +152,23 @@ def build_video_chain(plan):
             parts.append(f"line_spacing={layer['line_spacing']}")
         filters.append(f"[{label}]drawtext={':'.join(parts)}[vtxt{i}]")
         label = f"vtxt{i}"
+
+    if matte:
+        m_idx = matte["input_index"]
+        feather = matte.get("feather", 0)
+        # Clamp the matte's extremes to hard 0/255 before use. Without this a
+        # near-opaque interior (254 rather than 255) lets a trace of the text
+        # bleed through the subject — invisible, but it breaks the guarantee
+        # that nothing is ever drawn over the face.
+        chain = [f"scale={width}:{height}", "format=gray",
+                 "lutyuv=y='if(gt(val,246),255,if(lt(val,9),0,val))'"]
+        if feather:
+            chain.append(f"gblur=sigma={feather}")
+            chain.append("lutyuv=y='if(gt(val,246),255,val)'")
+        filters.append(f"[{m_idx}:v]{','.join(chain)}[vmask]")
+        filters.append(f"[vfg][vmask]alphamerge[vcut]")
+        filters.append(f"[{label}][vcut]overlay=0:0:format=auto[vcomp]")
+        label = "vcomp"
 
     return filters, label, clip_offsets
 
@@ -208,13 +233,16 @@ def main():
     plan = json.loads(Path(args.plan).read_text())
     clips = plan["clips"]
 
-    vfilters, video_label, clip_offsets = build_video_chain(plan)
-
     # Per-clip input seeking (-ss/-t before -i) rather than trim filters: it
     # decodes only the range each clip needs instead of the whole file.
     inputs = [["-ss", str(c["in"]), "-t", str(round(c["out"] - c["in"], 3)), "-i", c["source"]]
               for c in clips]
+    if plan.get("matte"):
+        plan["matte"]["input_index"] = len(inputs)
+        inputs.append(["-i", plan["matte"]["source"]])
+
     afilters, audio_label = build_audio_chain(plan, clips, inputs)
+    vfilters, video_label, clip_offsets = build_video_chain(plan)
 
     cmd = ["ffmpeg", "-y"]
     for spec in inputs:

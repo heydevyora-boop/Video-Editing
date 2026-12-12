@@ -14,3 +14,4 @@ assets/music/*
 __pycache__/
 *.pyc
 .venv/
+edited/**/*.mkv

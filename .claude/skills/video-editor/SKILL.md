@@ -10,6 +10,11 @@ styles are documented in full detail in this repo:
   typography. Read this before working on a Barsol-style job.
 - `styles/walia.md` — viral, high-energy, AI-generated-scene + real-footage
   hybrid. Read this before working on a Walia-style job.
+- `styles/captions-modern.md` — the text-behind-subject caption system
+  (lowercase cream hero word occluded by the subject, no outlines). This is a
+  caption *system*, not a style: layer it on top of either style above when the
+  user wants captions that look current. It needs a per-frame alpha matte —
+  see `scripts/matte.py` and the `matte` block in the edit-plan schema.
 
 Both profiles were written from frame-by-frame analysis of real reference
 clips, not guessed — treat them as the ground truth for "what this style
@@ -204,6 +209,16 @@ rather than one-off hacking it per project.
   rendering cost a re-render.
 - **Never cover the face with text**, in any style, no exceptions — this is
   the one hard rule across both styles (see Step 3).
+  With the text-behind-subject system the matte enforces this for you, but
+  still verify it: compare two renders that differ **only** in whether the
+  captions are drawn, rendered losslessly. Diffing two ordinary H.264 renders
+  reports false positives, because re-encode noise between them is larger than
+  any bleed you would be looking for.
+- **Measure placement against the footage, not against a template.** Face
+  boxes and the subject's silhouette crown differ per shot and per framing; a
+  band that works on one clip hides text behind someone's head on the next.
+  Derive both from the footage (face detection, and the matte itself) before
+  placing anything.
 - **Ground every style decision in the actual profile files**, not
   improvisation — if something isn't covered by `styles/barsol-media.md` or
   `styles/walia.md`, say so and ask, rather than inventing a typography
