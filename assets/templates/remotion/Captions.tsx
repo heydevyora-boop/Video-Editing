@@ -14,6 +14,26 @@ import data from './captions.json';
 //     so consecutive words don't arrive identically.
 //  3. No stroke. A heavy black outline is the single most dated thing a
 //     caption can wear; a soft shadow carries it over footage just as well.
+//
+// Two further hierarchy cues, both grounded in styles/barsol-media.md's own
+// typography system rather than invented from scratch:
+//
+//  4. `listItem` draws a small bullet before the word. Barsol's reference
+//     never enumerates a list, but several lines here genuinely are one
+//     ("villas, hotels, resorts, banquet halls" / "pillars, columns,
+//     capitals, brackets, cornices") and a bullet tells the viewer that in
+//     half a second, instead of them working it out from four unrelated
+//     words flying past. It must be measured as part of the word, not
+//     bolted on after - scripts/measure_captions.py renders this real
+//     component, so the bullet's width is already accounted for.
+//  5. `accent` draws a thin underline that grows in under true headline
+//     words. This is Barsol's hero-word tier ("fills 50-70% of frame
+//     width... the single warm accent color is what keeps it feeling
+//     premium") translated to a lowercase, no-outline system: the
+//     underline is the "this word is the point" signal that the heavy
+//     uppercase treatment used to carry. A word gets one treatment or the
+//     other, never both - a list item's bullet already says "this is one of
+//     several", which is a different claim than "this is the headline".
 
 const PALETTE: Record<string, string> = data.palette as Record<string, string>;
 
@@ -27,6 +47,8 @@ type Caption = {
   x: number;
   y: number;
   fontSize: number;
+  listItem?: boolean;
+  accent?: boolean;
 };
 
 const fontFace = `
@@ -111,14 +133,15 @@ const CaptionLine: React.FC<{caption: Caption}> = ({caption}) => {
   const isHero = caption.tier === 'hero';
   const color = PALETTE[caption.color] ?? '#F2EEDC';
 
-  return (
+  // The accent bar grows in with the same spring the text uses, so it never
+  // reads as a separate animation bolted on afterward.
+  const barScale = interpolate(entrance, [0, 1], [0, 1]);
+
+  const textRow = (
     <div
       style={{
-        position: 'absolute',
-        left: caption.x * width,
-        top: caption.y * height,
-        transform: `translate(-50%, -50%) translate(${dx}px, ${dy + liveDrift}px) scale(${scale})`,
-        opacity,
+        display: 'inline-flex',
+        alignItems: 'baseline',
         whiteSpace: 'nowrap',
         fontFamily: isHero ? 'InterExtraBold, sans-serif' : 'InterSemiBold, sans-serif',
         fontWeight: isHero ? 800 : 600,
@@ -132,7 +155,43 @@ const CaptionLine: React.FC<{caption: Caption}> = ({caption}) => {
           : '0 4px 18px rgba(0,0,0,0.26)',
       }}
     >
+      {caption.listItem ? (
+        <span style={{opacity: 0.7, marginRight: fontSize * 0.16, fontSize: fontSize * 0.85}}>
+          •
+        </span>
+      ) : null}
       {caption.text}
+    </div>
+  );
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: caption.x * width,
+        top: caption.y * height,
+        transform: `translate(-50%, -50%) translate(${dx}px, ${dy + liveDrift}px) scale(${scale})`,
+        opacity,
+        display: 'inline-flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+      }}
+    >
+      {textRow}
+      {caption.accent ? (
+        <div
+          style={{
+            width: '100%',
+            height: Math.max(2, fontSize * 0.045),
+            marginTop: fontSize * 0.1,
+            borderRadius: fontSize * 0.02,
+            backgroundColor: color,
+            opacity: 0.55,
+            transform: `scaleX(${barScale})`,
+            transformOrigin: 'center',
+          }}
+        />
+      ) : null}
     </div>
   );
 };

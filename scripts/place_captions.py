@@ -18,9 +18,12 @@ So for each caption this:
 4. Among the survivors prefers positions far from the previous caption, so
    consecutive captions move around the frame instead of stacking in one spot.
 
-Text width is estimated here, then verified exactly against the rendered
-caption layer by `verify_captions.py` -- an estimate is fine for choosing a
-position but must never be the last word on whether a word is covered.
+Width is estimated from a character count only as a fallback before a first
+measurement exists; prefer feeding real glyph widths in via --metrics (see
+scripts/measure_captions.py). Either way, the placement this script chooses is
+verified against the actual rendered caption layer by
+scripts/caption_facesafe.py -- an estimate is fine for choosing a position but
+must never be the last word on whether a word is covered.
 """
 import argparse
 import json
@@ -101,6 +104,41 @@ def forbidden_union(rects, f0, f1, H, W):
             any_rect = True
     return acc if any_rect else None
 
+def measure(c, H, metrics, maxw):
+    """Return (fontSize, width, height) in pixels for one caption.
+
+    Shared by the zone-search pass and the anchor pass below, so a lead word
+    anchored to a hero is sized by the exact same rule as everything else.
+    """
+    tier = c["tier"]
+    fs = SIZE[tier] * H
+    # Prefer a measured glyph width over a character-count estimate. The
+    # estimate is off by -19%..+15% depending on which letters a word happens
+    # to contain ("hi ujjain" is mostly narrow stems and spaces; "mansions" is
+    # mostly wide round letters), and that error is enough to push a caption
+    # past the frame edge. scripts/measure_captions.py renders each line and
+    # measures its real alpha bounding box; the ratio is to font size, so it
+    # stays valid when we shrink the type below.
+    key = f"{tier}|{c['text']}"
+    met = metrics.get(key)
+    wr = met["widthRatio"] if met else len(c["text"]) * CHAR_W[tier]
+    hr = met["heightRatio"] if met else 1.18
+    # Reserve a little more room than we measured. The measurement is of an
+    # anti-aliased edge, so the last column of faint shadow pixels can land a
+    # pixel or two outside the box the solver planned; without this a
+    # right-aligned line sits exactly on the title-safe edge and spills.
+    tw = wr * fs * EDGE_SAFETY
+    # Shrink to fit the title-safe width. A word running past the frame edge
+    # is "cut" just as surely as one hidden behind a head, and the renderer
+    # applies the same clamp, so the solver has to plan against the size the
+    # caption will actually be.
+    if tw > maxw:
+        fs *= maxw / tw
+        tw = maxw
+    th = hr * fs
+    return fs, tw, th
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -160,32 +198,7 @@ def main():
         f0 = int(round(c["start"] * a.fps))
         f1 = int(round(c["end"] * a.fps)) - 1
         tier = c["tier"]
-        fs = SIZE[tier] * H
-        # Prefer a measured glyph width over a character-count estimate.
-        # The estimate is off by -19%..+15% depending on which letters a word
-        # happens to contain ("hi ujjain" is mostly narrow stems and spaces;
-        # "mansions" is mostly wide round letters), and that error is enough to
-        # push a caption past the frame edge. scripts/measure_captions.py
-        # renders each line and measures its real alpha bounding box; the ratio
-        # is to font size, so it stays valid when we shrink the type below.
-        key = f"{tier}|{c['text']}"
-        met = metrics.get(key)
-        wr = met["widthRatio"] if met else len(c["text"]) * CHAR_W[tier]
-        hr = met["heightRatio"] if met else 1.18
-        # Reserve a little more room than we measured. The measurement is of
-        # an anti-aliased edge, so the last column of faint shadow pixels can
-        # land a pixel or two outside the box the solver planned; without this
-        # a right-aligned line sits exactly on the title-safe edge and spills.
-        tw = wr * fs * EDGE_SAFETY
-        # Shrink to fit the title-safe width. A word running past the frame edge
-        # is "cut" just as surely as one hidden behind a head, and the renderer
-        # applies the same clamp, so the solver has to plan against the size the
-        # caption will actually be.
-        maxw = X1 - X0
-        if tw > maxw:
-            fs *= maxw / tw
-            tw = maxw
-        th = hr * fs
+        fs, tw, th = measure(c, H, metrics, X1 - X0)
 
         union = forbidden_union(rects, f0, max(f0, f1), H, W)
         has_subject = union is not None and union.any()
@@ -251,6 +264,65 @@ def main():
         print(f"  {c['start']:6.2f}-{c['end']:6.2f} {tier:5s} {align:6s} "
               f"x={cxn:.3f} y={cyn:.3f} {used_zone:5s} "
               f"{'head' if has_subject else 'clear'}  {c['text']}{moved}")
+
+    # Second pass: pull an "anchorTo" caption directly against the hero word
+    # it introduces. styles/barsol-media.md's own setup-phrase rule is "sits
+    # just above or below the hero word" -- that only works once the hero's
+    # final position is known, which is why this has to be a second pass
+    # rather than something the zone search does inline. If neither side is
+    # clear (title-safe, and clear of THIS caption's own head region -- it
+    # runs at a different time than the hero and can have a different frame
+    # range to avoid), the caption keeps the zone-search placement above,
+    # which is already safe, just not visually tied to its hero.
+    by_text = {c["text"]: c for c in placed}
+    for c in placed:
+        target_text = c.get("anchorTo")
+        if not target_text:
+            continue
+        hero = by_text.get(target_text)
+        if hero is None:
+            print(f"  WARNING: {c['text']!r} anchors to {target_text!r}, "
+                  f"which isn't in this caption set -- keeping its zone placement.",
+                  file=sys.stderr)
+            continue
+
+        fs, tw, th = measure(c, H, metrics, X1 - X0)
+        hero_fs, _, hero_th = measure(hero, H, metrics, X1 - X0)
+        hero_cx = hero["x"] * W
+        hero_cy = hero["y"] * H
+        gap = hero_th / 2 + th / 2 + 0.016 * H
+
+        f0 = int(round(c["start"] * a.fps))
+        f1 = int(round(c["end"] * a.fps)) - 1
+        union = forbidden_union(rects, f0, max(f0, f1), H, W)
+
+        cx = min(max(hero_cx, X0 + tw / 2), X1 - tw / 2)
+        x0, x1 = cx - tw / 2, cx + tw / 2
+        placed_anchor = False
+        for cy in (hero_cy - gap, hero_cy + gap):
+            top, bot = cy - th / 2, cy + th / 2
+            if top < Y0 or bot > Y1:
+                continue
+            if union is not None:
+                yy0 = max(0, int(top) - pad_px); yy1 = min(H, int(bot) + pad_px)
+                xx0 = max(0, int(x0) - pad_px); xx1 = min(W, int(x1) + pad_px)
+                box = union[yy0:yy1, xx0:xx1]
+                if box.size and box.any():
+                    continue
+            c["x"] = round(cx / W, 4)
+            c["y"] = round(cy / H, 4)
+            c["align"] = "center"
+            c["fontSize"] = round(fs / H, 5)
+            c["anchored"] = True
+            placed_anchor = True
+            side = "above" if cy < hero_cy else "below"
+            print(f"  anchored {c['text']!r} {side} {target_text!r} "
+                  f"at x={cx/W:.3f} y={cy/H:.3f}")
+            break
+        if not placed_anchor:
+            c["anchored"] = False
+            print(f"  {c['text']!r} could not anchor to {target_text!r} "
+                  f"(blocked both sides) -- kept its zone placement", file=sys.stderr)
 
     spec["captions"] = placed
     json.dump(spec, open(a.out, "w"), indent=1)

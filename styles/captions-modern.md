@@ -70,6 +70,47 @@ Expect some zones to be unavailable on a given cut. On `listing-02` the
 `upper` zone (0.215-0.350) collides with his head on every frame, so every
 caption assigned to it falls back — that is the system working, not failing.
 
+### Assign the zone per shot, not per word
+
+A zone is still a per-caption field, but choose it by *shot*, not by eye per
+word. The failure mode this avoids: four words of one uninterrupted sentence,
+spoken over one unbroken shot, independently assigned four different zones.
+Nothing on screen changed to justify that — the picture is static and the text
+is teleporting around it, which reads as noise, not design.
+
+Instead, break the timeline into its real shot segments (the base interview
+plus however many cutaways) and give every caption that falls inside one
+segment the same zone. A zone then only changes when the picture does — at an
+actual cut — which is also the one moment a viewer's eye naturally resets, so
+the jump never reads as arbitrary. On `listing-02` this produced six segments
+(base / facade cutaway / base / capital cutaway / cornice cutaway / base) and
+six zones, each held for every caption inside it. A caption whose own window
+straddles a cut is still safe either way — the solver's head check unions
+every frame in its range regardless of which zone it nominally belongs to —
+it just gets assigned by whichever shot its midpoint falls in.
+
+This is also where the normally-unusable `upper` zone earns its keep: assign
+it to a cutaway segment, where there is no head to collide with at all.
+
+## Lead-ins anchor to the word they introduce
+
+Barsol's own spec for the setup-phrase tier is explicit: it "sits just above
+or below the hero word to complete the sentence." A lead-in solved
+independently of its hero — correct, safe, but in an unrelated part of the
+frame — technically satisfies every rule here and still fails that one.
+
+A lead-in caption can carry `"anchorTo": "<hero text>"`. The solver places
+every other caption first (hero included), then revisits anchored captions and
+tries to put each one directly above or below its named hero — same
+horizontal center, whichever side clears both the title-safe box and that
+*lead-in's own* head region (it runs at a different timestamp than the hero
+and can have a different frame to avoid). If neither side is clear it keeps
+the zone-search placement already computed, which is always safe; anchoring
+is a visual refinement on top of a safe fallback, never a precondition for one.
+On `listing-02`, three of four lead-ins anchored directly to their hero; the
+fourth ("are you making") fell back to its zone placement because both sides
+of "neoclassical" were blocked — correct behavior, not a bug to chase.
+
 ## Entrance motion
 
 Each line gets its own entrance so consecutive words don't arrive identically:
@@ -96,6 +137,30 @@ from the cream fill itself, nothing more.
 
 Acronyms and numerals keep their own case (`GRC`, `FRP`, `60,000+`, `25+ years`)
 — lowercase is for words, not for everything.
+
+### Two hierarchy markers, used on top of the two tiers
+
+Both are opt-in per caption and grounded in the same Barsol spec rather than
+invented from nothing — and a word gets at most one, never both, since they
+make different claims about the word.
+
+- **`listItem`** — a small bullet before the word, for when several captions
+  in a row genuinely are one enumerated list ("villas, hotels, resorts,
+  banquet halls"). Without it, four unrelated-looking words flying past in
+  half a second leave the viewer to work out they belong together; the bullet
+  just says so directly.
+- **`accent`** — a thin underline that grows in beneath a true headline word,
+  using the same spring as its entrance so it never looks bolted on
+  afterward. This is Barsol's hero-word tier — "the single warm accent color
+  is what keeps it feeling premium" — carried into a lowercase, no-outline
+  system that doesn't have the heavy uppercase treatment left to do that job.
+
+Both are rendered by the Remotion component itself (`listItem` prepends a `•`
+span, `accent` draws the bar), not baked into the caption's `text` string —
+so `text` always stays exactly the spoken word (useful for sync-checking
+against a transcript) and `scripts/measure_captions.py`, which renders the
+real component, still measures the true width/height including whichever
+decoration is on.
 
 ## Placement — measure, don't guess
 
