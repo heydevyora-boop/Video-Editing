@@ -3,16 +3,20 @@
 clipping, and no unexpectedly long silent gaps for a render that should have
 continuous voice/music.
 
-Usage:
+Works with either pipeline, since this check never actually needed the
+manifest in the first place (it only used it to build a path) -- video-
+editor jobs have no `projects/<id>/manifest.json` to read:
+
     python scripts/audio_qc.py --project projects/<project-id> [--render renders/<project-id>.mp4] [--target-lufs -16]
+    python scripts/audio_qc.py --render edited/<project-id>/final.mp4 [--target-lufs -14]
 """
 
 import argparse
 import re
 
 from _common import (default_render_path, ffmpeg_stderr, ffprobe_json,
-                      load_manifest, project_paths, qc_report_dir,
-                      write_report, audio_stream)
+                      project_paths, qc_report_dir,
+                      write_report, audio_stream, project_id_from_path)
 
 LUFS_TOLERANCE = 3.0
 MAX_TRUE_PEAK_DBFS = -1.0
@@ -42,21 +46,29 @@ def count_clipped_samples(path):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--project", required=True)
+    parser = argparse.ArgumentParser(description=__doc__,
+                                      formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--project", default=None)
     parser.add_argument("--render", default=None)
     parser.add_argument("--target-lufs", type=float, default=-16.0)
     args = parser.parse_args()
 
-    manifest = load_manifest(args.project)
-    paths = project_paths(args.project)
-    render_path = args.render or default_render_path(paths["project_id"])
+    if args.project:
+        paths = project_paths(args.project)
+        project_id = paths["project_id"]
+        render_path = args.render or default_render_path(project_id)
+    else:
+        if not args.render:
+            raise SystemExit("pass --render (no --project to find a default from)")
+        render_path = args.render
+        project_id = project_id_from_path(render_path)
+    report_dir = qc_report_dir(project_id)
 
     probe = ffprobe_json(render_path)
     if audio_stream(probe) is None:
-        report = {"project_id": paths["project_id"], "pass": True,
+        report = {"project_id": project_id, "pass": True,
                    "note": "render has no audio stream, nothing to check"}
-        out = write_report(qc_report_dir(paths["project_id"]) / "audio_qc.json", report)
+        out = write_report(report_dir / "audio_qc.json", report)
         print(f"audio_qc: nothing to check -> {out}")
         return
 
@@ -77,15 +89,17 @@ def main():
         issues.append(f"{clipped_samples} clipped sample(s) detected")
 
     report = {
-        "project_id": paths["project_id"],
+        "project_id": project_id,
         "target_lufs": args.target_lufs,
         **loudness,
         "clipping_samples": clipped_samples,
         "pass": not issues,
         "issues": issues,
     }
-    out = write_report(qc_report_dir(paths["project_id"]) / "audio_qc.json", report)
+    out = write_report(report_dir / "audio_qc.json", report)
     print(f"audio_qc: pass={report['pass']} -> {out}")
+    for issue in issues:
+        print(f"  - {issue}")
 
 
 if __name__ == "__main__":

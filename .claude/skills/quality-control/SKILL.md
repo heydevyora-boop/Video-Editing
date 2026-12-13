@@ -26,6 +26,14 @@ empty `scenes`; `caption_sync.py` has nothing to check if `speech-captions` was
 skipped) — check the manifest, don't run checks against stages that produced no
 output.
 
+`caption_sync.py`, `audio_qc.py` and `render_validation.py` also run without a
+manifest at all, for jobs (like `video-editor`'s) that don't use this pipeline's
+`projects/<id>/` structure — see each script's own `--help` and `QC.md` at the
+repo root for the full picture of which check applies to which pipeline, and
+the real gaps between them (video-editor has no equivalent of
+`subject_qc.py`/`flicker_check.py`; this pipeline has no equivalent of
+video-editor's `caption_facesafe.py`/`text_facesafe.py` face-safety checks).
+
 ## 2. Delegate review to the subagents
 
 The scripts catch measurable problems; the agents in `.claude/agents/` catch
