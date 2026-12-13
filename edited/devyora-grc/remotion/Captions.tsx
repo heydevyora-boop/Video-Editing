@@ -32,7 +32,7 @@ const SHADOW = "0 0 46px rgba(0,0,0,0.78), 0 0 18px rgba(0,0,0,0.62), "
 
 /* ------------------------------------------------------------------ */
 
-type Word = {w: string; s: number; e: number};
+type Word = {w: string; s: number; e: number; wpx: number};
 type Line = {tier: Tier; words: Word[]};
 type Beat = {id: string; s: number; e: number; y: number;
              align: "left"|"center"|"right"; style: "pop"|"highlight"; lines: Line[]};
@@ -44,6 +44,7 @@ const WordSpan: React.FC<{
 }> = ({word, tier, style, t, fps}) => {
   const st = TIER[tier];
   const {_lh, ...css} = st;
+  const FS = st.fontSize as number;
 
   if (style === "highlight") {
     // Every word of the phrase is on screen for the whole beat; the one being
@@ -71,21 +72,43 @@ const WordSpan: React.FC<{
 
   // "pop": the word is not on screen at all until it is spoken, then springs in.
   // This is what makes sync legible -- the arrival IS the sync cue.
+  //
+  // A word that has not been spoken yet must also take up no WIDTH, or the line
+  // is laid out around text nobody can see: a centred "hi" ends up left of
+  // centre, holding a gap open for the "ujjain" that has not arrived. So each
+  // word sits in a slot whose width is animated from 0 to the word's own
+  // measured width (`wpx`, baked in by measure_words.js against these exact
+  // fonts). The line re-centres itself every frame -- a smooth push rather
+  // than a jump on each new word. The width has to be a real number of pixels:
+  // a `0fr` grid track does NOT collapse here, because in a shrink-to-fit box
+  // an fr track still resolves to its max-content size.
   const since = (t - word.s) * fps;
-  if (since < 0) return <span style={{...css, display:"inline-block", opacity:0, marginRight:"0.26em"}}>{word.w}</span>;
-  const sp = spring({frame: since, fps, config:{damping: 15, mass: 0.5}});
-  const fade = interpolate(since, [0, 5], [0, 1], {extrapolateRight:"clamp"});
-  const blur = interpolate(since, [0, 7], [7, 0], {extrapolateRight:"clamp"});
+  const slot  = EASE_OUT(Math.max(0, Math.min(1, since / 4)));
+  const sp    = spring({frame: Math.max(0, since), fps, config:{damping: 15, mass: 0.5}});
+  // the slot finishes opening before the glyphs are legible, so neighbours have
+  // already moved aside by the time the word can actually be read.
+  const fade  = interpolate(since, [2, 7], [0, 1], {extrapolateLeft:"clamp", extrapolateRight:"clamp"});
+  const blur  = interpolate(since, [2, 9], [7, 0], {extrapolateLeft:"clamp", extrapolateRight:"clamp"});
   return (
     <span style={{
-      ...css,
       display:"inline-block",
-      opacity: fade * (css.opacity as number ?? 1),
-      transform: `translateY(${22 * (1 - sp)}px) scale(${0.88 + 0.12 * sp})`,
-      filter: blur > 0.3 ? `blur(${blur}px)` : "none",
-      textShadow: SHADOW,
-      marginRight: "0.26em",
-    }}>{word.w}</span>
+      width: `${word.wpx * slot}px`,
+      // in px, not em: this wrapper carries no font-size of its own, so an em
+      // here would resolve against the inherited 16px root and collapse the
+      // word gap to a quarter of its intended size ("wemanufacture").
+      marginRight: `${0.26 * FS * slot}px`,
+      verticalAlign: "baseline",
+    }}>
+      <span style={{
+        ...css,
+        display:"inline-block",
+        whiteSpace:"nowrap",
+        opacity: fade * (css.opacity as number ?? 1),
+        transform: `translateY(${22 * (1 - sp)}px) scale(${0.88 + 0.12 * sp})`,
+        filter: blur > 0.3 ? `blur(${blur}px)` : "none",
+        textShadow: SHADOW,
+      }}>{word.w}</span>
+    </span>
   );
 };
 

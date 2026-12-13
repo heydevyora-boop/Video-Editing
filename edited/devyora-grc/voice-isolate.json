@@ -1,0 +1,50 @@
+{
+ "audio": "/tmp/claude-0/-home-user-Video-Editing/774c718a-9531-5ebc-a209-db047631ccf6/scratchpad/grc/voice_final.wav",
+ "out": "/tmp/claude-0/-home-user-Video-Editing/774c718a-9531-5ebc-a209-db047631ccf6/scratchpad/grc/a2/voice_guard.wav",
+ "duration_s": 20.85,
+ "words": 40,
+ "speech_windows": 4,
+ "speech_fraction": 0.9285,
+ "pre_s": 0.06,
+ "post_s": 0.08,
+ "bridge_s": 0.2,
+ "fade_s": 0.02,
+ "gap_floor_db": null,
+ "speech_band_db_before": 47.87,
+ "speech_band_db_after": 47.87,
+ "speech_band_change_db": 0.0,
+ "guard_db": 25.0,
+ "guard_rescued_spans": [
+  [
+   1.28,
+   1.49
+  ],
+  [
+   1.51,
+   1.71
+  ],
+  [
+   6.21,
+   6.76
+  ],
+  [
+   6.76,
+   7.09
+  ],
+  [
+   14.95,
+   15.14
+  ],
+  [
+   15.06,
+   15.33
+  ],
+  [
+   20.66,
+   20.85
+  ]
+ ],
+ "gap_rms_db_before": -63.71,
+ "gap_rms_db_after": -82.06,
+ "gap_reduction_db": 18.35
+}

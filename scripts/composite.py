@@ -36,6 +36,17 @@ Three things that make it read as one photograph rather than a cut-out
 3. **A contact shadow.** Without one the whole group hovers. A blurred,
    downward-offset silhouette is multiplied into the background only below the
    horizon line, where a floor would actually catch it.
+4. **Light wrap.** In a real room the light behind someone spills around their
+   edges; a composite has no such spill, so the silhouette reads as a sticker
+   however accurate the matte is. A blurred copy of the new background is
+   added back into a narrow band just inside the subject's own edge, which is
+   that spill. This is the single change that most stops a correct matte from
+   looking cut out.
+5. **Edge softness that matches the plate.** A matte edge is pixel-sharp. A
+   real edge at this focal length is not, and if the backdrop is defocused the
+   mismatch is obvious. `--edge-soften` softens the alpha slightly and
+   `--edge-defocus` blurs the subject's own colour only in the edge band, so
+   the boundary belongs to the same lens as the rest of the frame.
 
 Usage
 -----
@@ -43,6 +54,8 @@ Usage
         --out out.mp4 [--fgr F.mkv] [--props props.npz] [--camera camera.json]
         [--parallax 0.45] [--push 1.06] [--feather 3] [--despill 0.7]
         [--shadow 0.40] [--horizon 0.60] [--bg-blur 0] [--limit N]
+        [--lightwrap 14] [--lightwrap-amount 0.35] [--edge-soften 0.8]
+        [--edge-defocus 1.4]
 """
 import argparse
 import json
@@ -101,6 +114,16 @@ def main():
     ap.add_argument("--prop-degreen", type=float, default=0.9,
                     help="0..1 drop props alpha on green-dominant pixels (lawn seen "
                          "through the chair) so the new background shows there instead")
+    ap.add_argument("--lightwrap", type=float, default=0.0,
+                   help="sigma of the background spill wrapped onto the subject's "
+                        "edge; 0 disables")
+    ap.add_argument("--lightwrap-amount", type=float, default=0.35,
+                   help="0..1 strength of that spill")
+    ap.add_argument("--edge-soften", type=float, default=0.0,
+                   help="sigma of alpha-edge softening, to kill the razor cut")
+    ap.add_argument("--edge-defocus", type=float, default=0.0,
+                   help="sigma of defocus applied to the subject's colour in the "
+                        "edge band only, to match the plate's own edge softness")
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
 
@@ -215,6 +238,29 @@ def main():
                 over = np.maximum(g - cap, 0.0) * a.despill
                 F = F.copy()
                 F[:, :, 1] = np.where(edge, g - over, g)
+        # ---------- edge: soften, defocus and light-wrap -----------------------
+        # The band is computed from the alpha itself: blurring the OUTSIDE
+        # inward and multiplying by the alpha gives a mask that peaks just
+        # inside the silhouette and falls to nothing in the middle of him, so
+        # nothing here touches his face or his shirt.
+        if a.edge_soften > 0:
+            A = cv2.GaussianBlur(A, (0, 0), a.edge_soften)
+        if a.edge_defocus > 0 or (a.lightwrap > 0 and a.lightwrap_amount > 0):
+            sigma = max(a.lightwrap, 1.0)
+            band = np.clip(cv2.GaussianBlur(1.0 - A, (0, 0), sigma) * A, 0.0, 1.0)
+            peak = float(band.max())
+            if peak > 1e-4:
+                band = band / peak
+                if a.edge_defocus > 0:
+                    Fb = cv2.GaussianBlur(F, (0, 0), a.edge_defocus)
+                    w = band[:, :, None]
+                    F = F * (1.0 - w) + Fb * w
+                if a.lightwrap > 0 and a.lightwrap_amount > 0:
+                    Bb = cv2.GaussianBlur(B, (0, 0), sigma)
+                    w = (band * a.lightwrap_amount)[:, :, None]
+                    # screen, not add: spill brightens an edge toward the room's
+                    # own value and stops there, instead of clipping it white.
+                    F = 255.0 - (255.0 - F) * (255.0 - Bb * w) / 255.0
         A3 = A[:, :, None]
         out = F * A3 + B * (1.0 - A3)
 
