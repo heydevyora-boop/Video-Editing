@@ -162,6 +162,40 @@ against a transcript) and `scripts/measure_captions.py`, which renders the
 real component, still measures the true width/height including whichever
 decoration is on.
 
+## Timing — forced alignment, not raw ASR or eyeballing
+
+Every word's `start`/`end` must come from `scripts/caption_align.py`
+(WhisperX forced alignment against the human-verified transcript), not from
+Whisper's own ASR timestamps and not from eyeballing a waveform.
+
+Two real problems surfaced by actually running this check against the
+listing-02 captions that had shipped before this tool existed — kept here
+because they're exactly the class of bug forced alignment is for, not
+because listing-02 itself matters:
+
+- **Timing drift.** The shipped caption for "devyora" ran 7.32–8.12s; forced
+  alignment places the word itself at 7.74–8.06s — the caption was appearing
+  0.42s *before* he says it. "we manufacture" switched to the next caption at
+  8.72s while forced alignment shows "manufacture" was still being spoken
+  until 9.05s. Both are the kind of drift a viewer feels as "captions don't
+  match what he's saying" without being able to say why.
+- **A silently dropped word.** "in-house" was in the human-verified
+  script (`In-house at our 60,000+ sq ft facility,`) but vanished from the
+  shipped captions entirely during an earlier edit of the lead-in phrase —
+  nothing caught it because nothing was checking caption text against the
+  transcript word-for-word. Forced alignment makes this class of bug
+  structural, not just avoidable: if a script word has nowhere to go in the
+  caption list, that's visible immediately instead of silently shipping.
+
+Workflow: take the human-verified line-by-line script with rough
+segment-level timing (doesn't need to be exact — a few seconds of slack is
+fine, forced alignment finds the real boundaries), run
+`scripts/caption_align.py <audio> <segments.json> <words.json>`, and build
+the tiered caption groupings (hero/mid/small, list accents, etc.) from the
+resulting word-level timestamps — never from Whisper's raw per-word ASR
+output, which carries whatever timing error came with the word it originally
+(mis)heard.
+
 ## Placement — measure, don't guess
 
 - **Hero band**: positioned to cross the subject from forehead to chin, so the

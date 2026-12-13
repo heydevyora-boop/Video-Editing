@@ -80,8 +80,13 @@ Before planning anything, understand what you actually have to work with.
      the whole video.
    - lighting/color character of the shot (so later grading matches).
 4. If there's spoken dialogue and captions/kinetic text will be word-timed,
-   get a transcript with word-level timestamps (Whisper or equivalent) —
-   you need exact word timings before you can design kinetic text in Step 3.
+   get a rough transcript first (Whisper or equivalent), have the user
+   verify/correct the wording, then run `scripts/caption_align.py` (WhisperX
+   forced alignment) against that corrected text to get trustworthy
+   word-level timestamps — see `styles/captions-modern.md` → "Timing" for
+   why: plain ASR timestamps drift noticeably on real dialogue, and that
+   drift gets inherited by whatever correction a human makes to the wording,
+   not fixed by it. Don't design kinetic text in Step 3 from raw ASR timing.
 5. Write findings to `edited/<project-id>/analysis.json` (clips, per-shot
    type/face-box/notes, transcript if any). This file is what Steps 2–4 read
    — don't re-derive this information later in the workflow.
