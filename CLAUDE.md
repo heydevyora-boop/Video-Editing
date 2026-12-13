@@ -128,11 +128,15 @@ and stops rather than faking output.
 - Scripts in `scripts/` are plain Python, runnable standalone (`python scripts/foo.py --help`)
   for debugging, and also invoked by the `quality-control` skill and its agents.
 - **The `subject-segmentation` → `video-matting` → `background-generation` →
-  `motion-design` composited-background chain is installed and each tool has
-  been verified individually (see `TOOLING.md`), but it has never been run
-  end-to-end for a real job** — every actual deliverable so far has gone
-  through `video-editor` on real, uncomposited footage instead. Don't present
-  output from this chain as battle-tested; if a real job needs it, run it,
-  watch it closely, and expect to find real problems (this is exactly how
-  every other stage in this repo got proven — by running it against real
-  footage, not by installing it and assuming it works).
+  `motion-design` composited-background chain has now been run end-to-end for
+  one real deliverable** (`edited/devyora-grc/`, a full background replacement
+  on real seated-interview footage). Read `edited/devyora-grc/pipeline.md`
+  before running it again — it records what the chain's SKILL.md files do not:
+  which RVM weights and downsample ratio were chosen and on what measurement,
+  why SAM 2.1's video propagation was abandoned for a keyframe union on CPU,
+  why RVM's `fgr` output is mandatory rather than optional, why the subject
+  must be drawn last, and why every stream is read in lockstep instead of
+  matched by timestamp. One real job is a start, not a proof — treat the next
+  composited job the same way: run it, watch it closely, and expect to find
+  problems the first job's footage never exercised (a moving camera, more than
+  one person, a subject who leaves frame).

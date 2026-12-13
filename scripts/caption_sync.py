@@ -26,7 +26,7 @@ import json
 from _common import (default_render_path, ffprobe_json, load_manifest,
                       project_paths, project_id_from_path, qc_report_dir,
                       write_report, detect_silence_intervals,
-                      check_caption_timing)
+                      check_caption_timing, measure_onset_attacks)
 
 
 def normalize_word_level(captions):
@@ -48,13 +48,20 @@ def run_check(captions, render_path, project_id):
     render_probe = ffprobe_json(render_path)
     render_duration_s = float(render_probe["format"]["duration"])
     silences = detect_silence_intervals(render_path)
-    issues, drifted = check_caption_timing(captions, render_duration_s, silences)
+    # Measure the attack only at the captions silencedetect's gate flags, so the
+    # second measurement is cheap and only ever applied where the first objected.
+    suspect = [c["start_s"] for c in captions
+               if any(s <= c["start_s"] <= e for s, e in silences)]
+    attacks = measure_onset_attacks(render_path, suspect) if suspect else {}
+    issues, drifted, at_attack = check_caption_timing(
+        captions, render_duration_s, silences, attacks=attacks)
     return {
         "project_id": project_id,
         "render_duration_s": render_duration_s,
         "caption_count": len(captions),
         "silence_intervals": len(silences),
         "words_starting_in_silence": drifted,
+        "words_at_word_attack": at_attack,
         "pass": not issues,
         "issues": issues,
     }
@@ -92,7 +99,11 @@ def main():
         if not args.render:
             raise SystemExit("--captions requires --render (no manifest to find a default)")
         raw = json.loads(open(args.captions).read())
-        raw = raw.get("captions", raw)  # video-editor files wrap in {"captions": [...]}
+        # Some video-editor files wrap the array in {"captions": [...]}, others
+        # (beat/word exports) are a bare array. Accept either -- the check is the
+        # same, and crashing on a bare list only tempts you to skip the check.
+        if isinstance(raw, dict):
+            raw = raw.get("captions", raw)
         captions = normalize_phrase_level(raw)
         project_id = project_id_from_path(args.render)
         render_path = args.render
@@ -103,6 +114,10 @@ def main():
     result = run_check(captions, render_path, project_id)
     out = write_report(report_dir / "caption_sync.json", result)
     print(f"caption_sync: {len(captions)} caption(s), pass={result['pass']} -> {out}")
+    for c in result.get("words_at_word_attack", []):
+        print(f"  ok {c['text']!r} at {c['start_s']:.2f}s sits on the word's own "
+              f"attack (+{c['rise_db']:.1f} dB within 60ms) -- inside the silence "
+              f"interval only because the gate had not opened yet")
     for issue in result["issues"]:
         print(f"  - {issue}")
 

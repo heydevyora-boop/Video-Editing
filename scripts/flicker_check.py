@@ -6,11 +6,19 @@ motion blur, low light, or a model struggling on a scene) shows large
 frame-to-frame alpha differences that will be visible as strobing/pulsing edges
 once composited over a new background.
 
-Usage:
+Two ways to call this, for the two pipelines that produce mattes:
+
     python scripts/flicker_check.py --project projects/<project-id>
+    python scripts/flicker_check.py --alpha <alpha.mkv|mp4> --id <project-id>
+
+`--project` reads every matted scene out of the manifest. `--alpha` checks one
+matte file directly, for a video-editor job that has no manifest -- same
+`analyze_flicker`, so there is one tested implementation of "is this matte
+stable," not two.
 """
 
 import argparse
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -70,8 +78,23 @@ def analyze_flicker(alpha_path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--project", required=True)
+    parser.add_argument("--project")
+    parser.add_argument("--alpha", help="a single alpha matte, with no manifest")
+    parser.add_argument("--id", help="project id to file the report under, with --alpha")
     args = parser.parse_args()
+
+    if args.alpha:
+        project_id = args.id or Path(args.alpha).stem
+        result = analyze_flicker(args.alpha)
+        report = {"project_id": project_id, "scenes_checked": 1,
+                  "pass": bool(result.get("ok")), "scenes": {"main": result}}
+        out = write_report(qc_report_dir(project_id) / "flicker_check.json", report)
+        print(f"flicker_check: pass={report['pass']} -> {out}")
+        for issue in result.get("issues", []):
+            print(f"  - {issue}")
+        return
+    if not args.project:
+        raise SystemExit("pass either --project or --alpha")
 
     manifest = load_manifest(args.project)
     paths = project_paths(args.project)

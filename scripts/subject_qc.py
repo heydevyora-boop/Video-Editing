@@ -8,8 +8,14 @@ footprint agrees with SAM 2.1's tracked bounding box for the same scene
 (projects/<id>/segmentation/<scene>/tracks.json), as a cross-check that both
 stages locked onto the same subject.
 
-Usage:
+Two ways to call this:
+
     python scripts/subject_qc.py --project projects/<project-id>
+    python scripts/subject_qc.py --alpha <alpha.mkv|mp4> --id <project-id>
+
+`--alpha` checks one matte directly, for a video-editor job with no manifest.
+Without a tracks.json there is no SAM box to compare against, so that one
+check reports as not checked rather than quietly passing.
 """
 
 import argparse
@@ -63,22 +69,31 @@ def analyze_alpha(alpha_path, track_boxes_by_frame=None):
 
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     indices = sample_frame_indices(total, SAMPLE_FRAMES)
+    wanted = set(indices)
     coverages = []
     iou_scores = []
 
-    for idx in indices:
-        cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+    # Read straight through and pick the wanted frames off as they pass, rather
+    # than seeking to each one. Seeking into a compressed stream lands on a
+    # nearby frame instead of the requested one, which silently measures the
+    # wrong frame -- that mistake has already shipped a defect on this pipeline.
+    idx = 0
+    while wanted:
         ok, frame = cap.read()
         if not ok:
-            continue
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        coverage = float(np.count_nonzero(gray > 16)) / gray.size
-        coverages.append(coverage)
+            break
+        if idx in wanted:
+            wanted.discard(idx)
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            coverage = float(np.count_nonzero(gray > 16)) / gray.size
+            coverages.append(coverage)
 
-        if track_boxes_by_frame is not None:
-            track_box = track_boxes_by_frame.get(str(idx)) or track_boxes_by_frame.get(idx)
-            if track_box:
-                iou_scores.append(iou(mask_bbox(gray), tuple(track_box)))
+            if track_boxes_by_frame is not None:
+                track_box = (track_boxes_by_frame.get(str(idx))
+                             or track_boxes_by_frame.get(idx))
+                if track_box:
+                    iou_scores.append(iou(mask_bbox(gray), tuple(track_box)))
+        idx += 1
 
     cap.release()
 
@@ -107,8 +122,27 @@ def analyze_alpha(alpha_path, track_boxes_by_frame=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--project", required=True)
+    parser.add_argument("--project")
+    parser.add_argument("--alpha", help="a single alpha matte, with no manifest")
+    parser.add_argument("--id", help="project id to file the report under, with --alpha")
     args = parser.parse_args()
+
+    if args.alpha:
+        project_id = args.id or Path(args.alpha).stem
+        result = analyze_alpha(args.alpha, None)
+        result["mean_iou_vs_tracking"] = None
+        result["iou_checked"] = False
+        report = {"project_id": project_id, "scenes_checked": 1,
+                  "pass": bool(result.get("ok")), "scenes": {"main": result}}
+        out = write_report(qc_report_dir(project_id) / "subject_qc.json", report)
+        print(f"subject_qc: pass={report['pass']} -> {out}")
+        print("  note: no tracks.json given, so matte-vs-SAM-box agreement is "
+              "not checked (not assumed to pass)")
+        for issue in result.get("issues", []):
+            print(f"  - {issue}")
+        return
+    if not args.project:
+        raise SystemExit("pass either --project or --alpha")
 
     manifest = load_manifest(args.project)
     paths = project_paths(args.project)

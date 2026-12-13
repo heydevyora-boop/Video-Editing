@@ -122,13 +122,73 @@ def detect_silence_intervals(path, noise_db="-30dB", min_duration=0.3):
     return list(zip(starts, ends[: len(starts)]))
 
 
-def check_caption_timing(captions, render_duration_s, silences):
+def measure_onset_attacks(path, times, pre=(0.20, 0.02), post=0.06,
+                          window=0.03):
+    """dB of energy rise at each of `times` in a media file's audio.
+
+    silencedetect uses one fixed gate, so a word whose attack *begins* at the
+    captioned time is still below that gate for its own first 20-30ms -- less
+    than one video frame at 30fps. The interval it reports therefore ends
+    slightly after the word really starts, and a correctly-placed caption can
+    look like it "starts inside silence."
+
+    Measuring the rise tells the two cases apart: a real onset climbs steeply
+    just after the timestamp, while a caption stranded in a gap does not. This
+    is a second measurement, not a way to excuse the first -- a caption with
+    nothing rising behind it still fails.
+
+    Returns {time: rise_db}: the loudest `window` inside the `post` seconds
+    after the time, minus the RMS of the `pre` window before it.
+    """
+    import array
+    import math
+    import tempfile
+    import wave
+
+    import numpy as np
+
+    with tempfile.TemporaryDirectory() as td:
+        wav = str(Path(td) / "onset.wav")
+        ffmpeg_stderr(["-y", "-i", str(path), "-vn", "-ac", "1", "-ar", "48000",
+                       "-c:a", "pcm_s16le", wav])
+        with wave.open(wav, "rb") as w:
+            sr = w.getframerate()
+            buf = array.array("h")
+            buf.frombytes(w.readframes(w.getnframes()))
+    x = np.array(buf, dtype=np.float32) / 32768.0
+
+    def rms_db(t0, t1):
+        a0, a1 = max(0, int(t0 * sr)), min(len(x), int(t1 * sr))
+        if a1 <= a0:
+            return -120.0
+        return 20.0 * math.log10(max(float(np.sqrt((x[a0:a1] ** 2).mean())), 1e-7))
+
+    out = {}
+    for t in times:
+        before = rms_db(t - pre[0], t - pre[1])
+        best, step = -120.0, 0.01
+        for k in range(max(1, int(round((post - window) / step)) + 1)):
+            lo = t + k * step
+            best = max(best, rms_db(lo, lo + window))
+        out[t] = best - before
+    return out
+
+
+def check_caption_timing(captions, render_duration_s, silences,
+                         attacks=None, attack_min_rise_db=12.0):
     """Schema-agnostic caption QC: sequencing, bounds, and drift into silence.
 
     `captions` is a list of {"start_s": float, "end_s": float, "text": str}
     -- normalize whatever schema a caller actually stores (word-level
     Caption[] in ms, or video-editor's phrase/tier-level captions in
-    seconds) into this shape before calling. Returns (issues, drifted_count).
+    seconds) into this shape before calling.
+
+    `attacks` is the optional {start_s: rise_db} map from
+    measure_onset_attacks. It lets a caption placed at a word's attack be
+    told apart from one stranded in a gap, which silencedetect's single
+    fixed gate cannot do on its own.
+
+    Returns (issues, drifted_count, captions_at_attack).
     """
     issues = []
     prev_end = -1.0
@@ -141,8 +201,19 @@ def check_caption_timing(captions, render_duration_s, silences):
             issues.append(f"caption {i} ('{cap['text']}') extends past the render's duration")
         prev_end = cap["end_s"]
 
-    drifted = [c for c in captions
-               if any(s <= c["start_s"] <= e for s, e in silences)]
+    in_silence = [c for c in captions
+                  if any(s <= c["start_s"] <= e for s, e in silences)]
+    # A caption sitting at the leading edge of a word's attack is right even
+    # though the gate has not opened yet; only call it drift when the audio
+    # there does not actually rise. See measure_onset_attacks.
+    drifted, at_attack = [], []
+    for c in in_silence:
+        rise = (attacks or {}).get(c["start_s"])
+        if rise is not None and rise >= attack_min_rise_db:
+            at_attack.append({"text": c["text"], "start_s": c["start_s"],
+                              "rise_db": round(rise, 1)})
+        else:
+            drifted.append(c)
     for c in drifted:
         if c["start_s"] < 0.5:
             issues.append(
@@ -156,7 +227,7 @@ def check_caption_timing(captions, render_duration_s, silences):
                 f"caption ('{c['text']}') starts inside a detected silence at "
                 f"{c['start_s']:.2f}s -- likely drifting out of sync, not a false positive"
             )
-    return issues, len(drifted)
+    return issues, len(drifted), at_attack
 
 
 def project_id_from_path(path):

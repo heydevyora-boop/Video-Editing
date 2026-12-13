@@ -86,13 +86,32 @@ def main():
     blocking_findings = [f for f in agent_findings if is_blocking_finding(f)]
 
     failing_checks = [name for name, c in checks.items() if not c.get("pass", False)]
-    result = "approved" if not failing_checks and not blocking_findings else "rejected"
+
+    # A missing check is recorded as skipped+pass so an inapplicable one does not
+    # read as a failure. That is fine for most checks, but face safety is the one
+    # a render must never be approved without: if neither face-safety check ran,
+    # there is no evidence at all that text stays off the subject's face, and
+    # "approved" would be asserting something nobody measured.
+    facesafe_names = ["caption_facesafe", "text_facesafe"]
+    facesafe_ran = [n for n in facesafe_names
+                    if n in checks and not checks[n].get("skipped")]
+    missing_evidence = []
+    if not facesafe_ran:
+        missing_evidence.append(
+            "no face-safety check ran (caption_facesafe.py for captions drawn in "
+            "front of the subject, text_facesafe.py for captions composited behind)")
+
+    result = ("approved"
+              if not failing_checks and not blocking_findings and not missing_evidence
+              else "rejected")
 
     notes_parts = []
     if failing_checks:
         notes_parts.append(f"failed checks: {', '.join(failing_checks)}")
     if blocking_findings:
         notes_parts.append(f"{len(blocking_findings)} blocking agent finding(s)")
+    if missing_evidence:
+        notes_parts.append("; ".join(missing_evidence))
     notes = "; ".join(notes_parts) if notes_parts else "all applicable checks passed"
 
     report = {
@@ -101,6 +120,8 @@ def main():
         "render": str(render_path),
         "checks": checks,
         "agent_findings": agent_findings,
+        "facesafe_checks_run": facesafe_ran,
+        "missing_evidence": missing_evidence,
         "result": result,
         "notes": notes,
     }

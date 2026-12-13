@@ -1,0 +1,66 @@
+{
+ "project": "devyora-grc",
+ "source": "raw/listing-01-raw.mp4",
+ "source_span_s": [
+  20.35,
+  41.2
+ ],
+ "output": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "frames": 626,
+  "duration_s": 20.8667
+ },
+ "scene_cuts": [],
+ "shot_type": "single locked-off talking-head, no camera cuts in source",
+ "face_track": {
+  "detected_frames": 626,
+  "total_frames": 626,
+  "stable_envelope": {
+   "x0": 0.32164,
+   "x1": 0.59706,
+   "y0": 0.25006,
+   "y1": 0.46416999999999997
+  },
+  "outlier_frames": [
+   40,
+   45,
+   52,
+   53
+  ],
+  "outlier_note": "detector dropped to torso for 4 frames around t=1.3-1.8s; kept as a conservative bound, never used as free space"
+ },
+ "caption_safe_zones": {
+  "above_face": [
+   0.0,
+   0.25
+  ],
+  "below_face": [
+   0.464,
+   1.0
+  ],
+  "left_of_face": [
+   0.0,
+   0.322
+  ],
+  "right_of_face": [
+   0.597,
+   1.0
+  ]
+ },
+ "audio": {
+  "preset": "dialogue-heavy",
+  "integrated_lufs": -14.08,
+  "true_peak_dbfs": -1.5,
+  "clipped_samples": 0,
+  "pause_floor_db": [
+   -84,
+   -76
+  ],
+  "makeup_gain_db": 28
+ },
+ "transcript": "Hi Ujjain. Are you making neoclassical mansions, villas, hotels, resorts or banquet halls? We are Devyora. We manufacture GRC and FRP pillars, columns, capitals, brackets, cornices and everything at our 60,000 square feet facility with 25 plus years of experience.",
+ "word_count": 40,
+ "word_timing_source": "whisperx forced alignment + energy-onset snapping (scripts/refine_word_onsets.py)"
+}

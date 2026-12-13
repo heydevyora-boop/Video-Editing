@@ -1,0 +1,322 @@
+[
+ {
+  "word": "Hi",
+  "start": 0.48,
+  "end": 0.794,
+  "score": 0.69,
+  "start_aligned": 0.508,
+  "end_aligned": 0.794
+ },
+ {
+  "word": "Ujjain.",
+  "start": 0.815,
+  "end": 1.25,
+  "score": 0.281,
+  "start_aligned": 0.916,
+  "end_aligned": 1.1
+ },
+ {
+  "word": "Are",
+  "start": 1.682,
+  "end": 1.752,
+  "score": 0.041,
+  "start_aligned": 1.682,
+  "end_aligned": 1.742
+ },
+ {
+  "word": "you",
+  "start": 1.752,
+  "end": 1.873,
+  "score": 0.488,
+  "start_aligned": 1.762,
+  "end_aligned": 1.863
+ },
+ {
+  "word": "making",
+  "start": 1.873,
+  "end": 2.084,
+  "score": 0.207,
+  "start_aligned": 1.883,
+  "end_aligned": 2.064
+ },
+ {
+  "word": "neoclassical",
+  "start": 2.084,
+  "end": 2.805,
+  "score": 0.656,
+  "start_aligned": 2.104,
+  "end_aligned": 2.766
+ },
+ {
+  "word": "mansions,",
+  "start": 3.305,
+  "end": 4.062,
+  "score": 0.923,
+  "start_aligned": 3.409,
+  "end_aligned": 3.971
+ },
+ {
+  "word": "villas,",
+  "start": 4.062,
+  "end": 4.684,
+  "score": 0.517,
+  "start_aligned": 4.152,
+  "end_aligned": 4.654
+ },
+ {
+  "word": "hotels,",
+  "start": 4.684,
+  "end": 5.126,
+  "score": 0.651,
+  "start_aligned": 4.714,
+  "end_aligned": 5.096
+ },
+ {
+  "word": "resorts",
+  "start": 5.126,
+  "end": 5.628,
+  "score": 0.898,
+  "start_aligned": 5.156,
+  "end_aligned": 5.578
+ },
+ {
+  "word": "or",
+  "start": 5.628,
+  "end": 5.768,
+  "score": 0.535,
+  "start_aligned": 5.678,
+  "end_aligned": 5.758
+ },
+ {
+  "word": "banquet",
+  "start": 5.768,
+  "end": 6.069,
+  "score": 0.626,
+  "start_aligned": 5.778,
+  "end_aligned": 6.059
+ },
+ {
+  "word": "halls?",
+  "start": 6.069,
+  "end": 6.2,
+  "score": 0.017,
+  "start_aligned": 6.08,
+  "end_aligned": 6.2
+ },
+ {
+  "word": "We",
+  "start": 7.2,
+  "end": 7.45,
+  "score": 0.687,
+  "start_aligned": 7.288,
+  "end_aligned": 7.41
+ },
+ {
+  "word": "are",
+  "start": 7.45,
+  "end": 7.694,
+  "score": 0.802,
+  "start_aligned": 7.491,
+  "end_aligned": 7.694
+ },
+ {
+  "word": "Devyora.",
+  "start": 7.765,
+  "end": 8.23,
+  "score": 0.401,
+  "start_aligned": 7.836,
+  "end_aligned": 8.079
+ },
+ {
+  "word": "We",
+  "start": 8.41,
+  "end": 8.591,
+  "score": 0.128,
+  "start_aligned": 8.541,
+  "end_aligned": 8.581
+ },
+ {
+  "word": "manufacture",
+  "start": 8.591,
+  "end": 9.594,
+  "score": 0.75,
+  "start_aligned": 8.601,
+  "end_aligned": 9.564
+ },
+ {
+  "word": "GRC",
+  "start": 9.594,
+  "end": 10.246,
+  "score": 0.671,
+  "start_aligned": 9.624,
+  "end_aligned": 10.166
+ },
+ {
+  "word": "and",
+  "start": 10.246,
+  "end": 10.497,
+  "score": 0.976,
+  "start_aligned": 10.326,
+  "end_aligned": 10.427
+ },
+ {
+  "word": "FRP",
+  "start": 10.497,
+  "end": 10.968,
+  "score": 0.658,
+  "start_aligned": 10.567,
+  "end_aligned": 10.948
+ },
+ {
+  "word": "pillars,",
+  "start": 10.968,
+  "end": 11.49,
+  "score": 0.643,
+  "start_aligned": 10.988,
+  "end_aligned": 11.39
+ },
+ {
+  "word": "columns,",
+  "start": 11.505,
+  "end": 12.135,
+  "score": 0.667,
+  "start_aligned": 11.53,
+  "end_aligned": 11.991
+ },
+ {
+  "word": "capitals,",
+  "start": 12.665,
+  "end": 13.325,
+  "score": 0.941,
+  "start_aligned": 12.694,
+  "end_aligned": 13.235
+ },
+ {
+  "word": "brackets,",
+  "start": 13.37,
+  "end": 13.927,
+  "score": 0.722,
+  "start_aligned": 13.416,
+  "end_aligned": 13.917
+ },
+ {
+  "word": "cornices",
+  "start": 13.927,
+  "end": 14.188,
+  "score": 0.218,
+  "start_aligned": 13.937,
+  "end_aligned": 14.178
+ },
+ {
+  "word": "and",
+  "start": 14.188,
+  "end": 14.268,
+  "score": 0.32,
+  "start_aligned": 14.198,
+  "end_aligned": 14.258
+ },
+ {
+  "word": "everything",
+  "start": 14.268,
+  "end": 14.79,
+  "score": 0.314,
+  "start_aligned": 14.278,
+  "end_aligned": 14.64
+ },
+ {
+  "word": "at",
+  "start": 15.71,
+  "end": 15.873,
+  "score": 0.899,
+  "start_aligned": 15.773,
+  "end_aligned": 15.833
+ },
+ {
+  "word": "our",
+  "start": 15.873,
+  "end": 16.104,
+  "score": 0.52,
+  "start_aligned": 15.913,
+  "end_aligned": 16.074
+ },
+ {
+  "word": "60,000",
+  "start": 16.104,
+  "end": 17.178,
+  "score": 0.691,
+  "start_aligned": 16.134,
+  "end_aligned": 17.158
+ },
+ {
+  "word": "square",
+  "start": 17.178,
+  "end": 17.409,
+  "score": 0.615,
+  "start_aligned": 17.198,
+  "end_aligned": 17.399
+ },
+ {
+  "word": "feet",
+  "start": 17.409,
+  "end": 17.619,
+  "score": 0.492,
+  "start_aligned": 17.419,
+  "end_aligned": 17.599
+ },
+ {
+  "word": "facility",
+  "start": 17.619,
+  "end": 18.255,
+  "score": 0.689,
+  "start_aligned": 17.639,
+  "end_aligned": 18.222
+ },
+ {
+  "word": "with",
+  "start": 18.49,
+  "end": 18.683,
+  "score": 0.645,
+  "start_aligned": 18.503,
+  "end_aligned": 18.683
+ },
+ {
+  "word": "25",
+  "start": 18.71,
+  "end": 19.145,
+  "score": 0.729,
+  "start_aligned": 18.784,
+  "end_aligned": 19.105
+ },
+ {
+  "word": "plus",
+  "start": 19.145,
+  "end": 19.5,
+  "score": 0.496,
+  "start_aligned": 19.185,
+  "end_aligned": 19.466
+ },
+ {
+  "word": "years",
+  "start": 19.615,
+  "end": 19.898,
+  "score": 0.403,
+  "start_aligned": 19.667,
+  "end_aligned": 19.888
+ },
+ {
+  "word": "of",
+  "start": 19.898,
+  "end": 20.078,
+  "score": 0.318,
+  "start_aligned": 19.908,
+  "end_aligned": 20.028
+ },
+ {
+  "word": "experience.",
+  "start": 20.078,
+  "end": 20.66,
+  "score": 0.279,
+  "start_aligned": 20.128,
+  "end_aligned": 20.51
+ }
+]
