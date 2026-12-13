@@ -18,6 +18,18 @@ reading before significant pipeline work, not just this file:
   recovered from failure. Includes the master skill registry (what each
   skill wraps, its inputs/outputs, and known gaps).
 
+Two more documents matter whenever the work touches installed tools or QC,
+specifically:
+
+- **`TOOLING.md`** — what's actually installed and verified working in this
+  container right now, vs. what `CLAUDE.md`/`SKILLS.md` merely say a skill
+  *needs*. Read before assuming a dependency works; it also records real
+  install mistakes made and fixed, so they aren't repeated.
+- **`QC.md`** — which QC check lives where across this repo's two pipelines
+  (`video-production-master`'s manifest-driven jobs and `video-editor`'s
+  file-path-driven ones), which checks are genuinely shared vs.
+  pipeline-specific for a real reason, and the one honest gap between them.
+
 ## Pipeline
 
 ```
@@ -96,7 +108,8 @@ general install reference, not a status report:
 | SAM 2.1 (segment-anything-2) | subject-segmentation | `pip install git+https://github.com/facebookresearch/sam2.git` + checkpoint |
 | RobustVideoMatting | video-matting | `pip install -r requirements_inference.txt` from https://github.com/PeterL1n/RobustVideoMatting, `inference.py` CLI |
 | openai-whisper / faster-whisper | speech-captions | `pip install -U openai-whisper` or `pip install faster-whisper` |
-| DeepFilterNet3 | audio-design, video-editor | `bash scripts/setup_denoise.sh` — isolated in `.venv-dfn/` (see `TOOLING.md` for why); primary voice isolation/noise-cancellation stage, see `styles/audio-processing.md` |
+| WhisperX (forced alignment) | speech-captions, video-editor | `pip install whisperx` — `scripts/caption_align.py` wraps it; this, not raw ASR timestamps, is the source of truth for caption word timing (see `styles/captions-modern.md`) |
+| DeepFilterNet3 | audio-design, video-editor | `bash scripts/setup_denoise.sh` — isolated in `.venv-dfn/` (see `TOOLING.md` for why); one stage inside `scripts/audio_master.py`'s consolidated presets, not something to hand-assemble per job — see `styles/audio-processing.md` |
 | ComfyUI | background-generation | run as a local server (`python main.py --cpu` if no GPU), driven via its `/prompt` HTTP + websocket API |
 | Remotion (`@remotion/*`) | motion-design, render-export, speech-captions' caption display | Node project under `projects/<project-id>/remotion/` — copy `assets/templates/remotion/base/` rather than scaffolding from scratch, see `remotion-*` skills this repo references |
 
@@ -114,3 +127,12 @@ and stops rather than faking output.
   manifest with the specific failing checks, not silently fixed.
 - Scripts in `scripts/` are plain Python, runnable standalone (`python scripts/foo.py --help`)
   for debugging, and also invoked by the `quality-control` skill and its agents.
+- **The `subject-segmentation` → `video-matting` → `background-generation` →
+  `motion-design` composited-background chain is installed and each tool has
+  been verified individually (see `TOOLING.md`), but it has never been run
+  end-to-end for a real job** — every actual deliverable so far has gone
+  through `video-editor` on real, uncomposited footage instead. Don't present
+  output from this chain as battle-tested; if a real job needs it, run it,
+  watch it closely, and expect to find real problems (this is exactly how
+  every other stage in this repo got proven — by running it against real
+  footage, not by installing it and assuming it works).
