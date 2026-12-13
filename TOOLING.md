@@ -223,3 +223,30 @@ eyeballing".
 Model cache: `~/.cache/torch/hub/checkpoints/wav2vec2_fairseq_base_ls960_asr_ls960.pth`
 (360MB, not in git, re-downloadable) + `/root/nltk_data` (punkt/punkt_tab,
 not in git, re-downloadable).
+
+## Lighting/color matching for generated plates — OpenCV substitute for Blender/Resolve
+
+Blender and DaVinci Resolve Fusion cannot run here: no GPU
+(`torch.cuda.is_available()` is False, `nvidia-smi` not found), no display,
+and neither ships a real headless CPU-only path. `scripts/lighting_match.py`
+is the honest substitute: it corrects what's actually correctable
+(exposure, color temperature — same channel-gain-solve `make_broll.py` used
+in production, now shared between both rather than duplicated) and only
+*analyzes* what it can't correct (light direction, shadow hardness) via
+OpenCV gradient estimation, explicitly flagging a large mismatch instead of
+silently compositing two inconsistent light sources.
+
+**Verified against real data**: ran `analyze` on all three ComfyUI
+architectural plates actually used in listing-02 (`broll_facade`,
+`broll_capital`, `broll_cornice`) against the real raw footage. Exposure/
+color-temp numbers matched the historical `make_broll.py` run bit-for-bit
+(same gains: `rr=0.7950 gg=0.8296 bb=0.6976` for the facade plate, both
+before and after the refactor that moved the shared formula into
+`lighting_match.py`). The light-direction estimate correctly flagged **low
+confidence** on the real footage (directional strength 0.093, below the
+0.15 threshold) rather than asserting a precise angle on what is actually
+soft, ambient studio lighting with no single dominant light source —
+confirmed the gradient math itself is sound with a synthetic test (two
+images lit from literally opposite sides: correctly detected a 180° mismatch
+at high confidence, and correctly reported *zero* mismatch for identical
+exposure/color on those same two images).

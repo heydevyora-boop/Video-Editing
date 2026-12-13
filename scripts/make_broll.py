@@ -27,30 +27,10 @@ the reference edits treat cutaways -- they feel like a breath, not a dip.
 import argparse
 import subprocess
 import sys
+from pathlib import Path
 
-import cv2
-import numpy as np
-
-
-def channel_means(path, samples=12):
-    """Mean B,G,R over sampled frames of a video, or of a single image."""
-    img = cv2.imread(path)
-    if img is not None:
-        flat = img.reshape(-1, 3)
-        return flat.mean(axis=0)
-    cap = cv2.VideoCapture(path)
-    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    if total <= 0:
-        cap.release()
-        raise SystemExit(f"could not read frames from {path}")
-    acc = []
-    for i in np.linspace(5, max(5, total - 5), samples).astype(int):
-        cap.set(cv2.CAP_PROP_POS_FRAMES, int(i))
-        ok, f = cap.read()
-        if ok:
-            acc.append(f.reshape(-1, 3).mean(axis=0))
-    cap.release()
-    return np.mean(acc, axis=0)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lighting_match import channel_means, solve_gains  # noqa: E402
 
 
 def main():
@@ -73,8 +53,7 @@ def main():
 
     ref = channel_means(a.reference)
     plate = channel_means(a.plate)
-    target = ref * a.lift
-    gains = target / plate
+    gains = solve_gains(ref, plate, lift=a.lift)
     b, g, r = gains
 
     ref_lum = float(0.114 * ref[0] + 0.587 * ref[1] + 0.299 * ref[2])

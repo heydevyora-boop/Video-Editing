@@ -79,6 +79,16 @@ for where the matted subject will sit (e.g. not putting a standing presenter's
 feet mid-air because the horizon line is wrong). Regenerate (new seed, same
 prompt) rather than shipping a visibly broken background.
 
+Also run `python scripts/lighting_match.py analyze <real-footage> <generated-plate>`
+before accepting it. It reports exposure, color temperature, and light-
+direction/shadow-hardness for both sides and flags a large light-direction
+mismatch explicitly rather than letting it through silently — there's no
+relighting model in this pipeline to fix a wrong light direction after the
+fact, so catching it here (regenerate with a different lighting prompt) is
+the only real fix. Exposure/color *can* be corrected after generation —
+`scripts/lighting_match.py grade` prints the ffmpeg gain values, same
+formula `scripts/make_broll.py` applies when it turns a still into b-roll.
+
 ## 6. Update the manifest
 
 ```json
